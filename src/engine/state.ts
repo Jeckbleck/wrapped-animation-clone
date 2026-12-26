@@ -1,0 +1,66 @@
+import type { Slide } from "../content/schema.ts";
+
+export type SlideKind = Slide["type"];
+
+/**
+ * setup:     waiting, nothing given away yet
+ * revealing: the reveal animation is running
+ * done:      everything is shown, "next" leaves the slide
+ */
+export type Phase = "setup" | "revealing" | "done";
+
+export type EngineState = {
+  index: number;
+  phase: Phase;
+  /** Goes up every time a slide is entered, so returning to one starts it fresh. */
+  visit: number;
+  /** When the slide last changed step. "next" is ignored for GUARD_MS after it. */
+  changedAt: number;
+};
+
+export type EngineEvent = {
+  type:
+    | "next" // presenter's click or key
+    | "back"
+    | "skip" // leaves the slide whatever its phase
+    | "reveal" // a game starts its own reveal
+    | "finish" // a reveal animation ended
+    | "restart";
+  now: number;
+};
+
+export const GUARD_MS = 400;
+
+const TAP_TO_REVEAL: SlideKind[] = ["stat", "race"];
+export const GAMES: SlideKind[] = ["guess", "break", "scratch"];
+
+const enter = (slides: SlideKind[], index: number, visit: number, now: number): EngineState => {
+  const waits = TAP_TO_REVEAL.includes(slides[index]) || GAMES.includes(slides[index]);
+  return { index, phase: waits ? "setup" : "done", visit, changedAt: now };
+};
+
+export const initialState = (slides: SlideKind[]) => enter(slides, 0, 0, -Infinity);
+
+export function reducer(state: EngineState, event: EngineEvent, slides: SlideKind[]): EngineState {
+  const { now } = event;
+  const visit = state.visit + 1;
+  const forward = () => (state.index < slides.length - 1 ? enter(slides, state.index + 1, visit, now) : state);
+
+  switch (event.type) {
+    case "next":
+      if (now - state.changedAt < GUARD_MS) return state;
+      if (state.phase === "done") return forward();
+      if (GAMES.includes(slides[state.index])) return state;
+      return { ...state, phase: state.phase === "setup" ? "revealing" : "done", changedAt: now };
+    case "back":
+      return state.index > 0 ? enter(slides, state.index - 1, visit, now) : state;
+    case "skip":
+      return forward();
+    case "reveal":
+      return state.phase === "setup" ? { ...state, phase: "revealing", changedAt: now } : state;
+    case "finish":
+      return state.phase === "revealing" ? { ...state, phase: "done", changedAt: now } : state;
+    case "restart":
+      return enter(slides, 0, visit, now);
+  }
+}

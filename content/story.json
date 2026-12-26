@@ -1,0 +1,60 @@
+{
+  "title": "Memories Wrapped",
+  "year": 2026,
+  "slides": [
+    {
+      "id": "intro",
+      "type": "intro",
+      "theme": "ink",
+      "title": "Your year, wrapped",
+      "subtitle": "Nobody comes out of this looking good.",
+      "startLabel": "Start"
+    },
+    {
+      "id": "where-to-eat",
+      "type": "stat",
+      "theme": "lime",
+      "kicker": "Time spent deciding where to eat",
+      "value": 312,
+      "unit": "hours",
+      "caption": "We got the same pizza every time."
+    },
+    {
+      "id": "photo-one",
+      "type": "memory",
+      "theme": "coral",
+      "kind": "image",
+      "src": "placeholder-portrait.jpg",
+      "caption": "Placeholder photo",
+      "alt": "Placeholder: a sunset over hills"
+    },
+    {
+      "id": "five-minutes-away",
+      "type": "stat",
+      "theme": "violet",
+      "kicker": "Times someone said “five minutes away”",
+      "value": 1204,
+      "unit": "times",
+      "caption": "Average arrival: 47 minutes."
+    },
+    {
+      "id": "video-one",
+      "type": "memory",
+      "theme": "ink",
+      "kind": "video",
+      "src": "placeholder-video.mp4",
+      "caption": "Placeholder video",
+      "alt": "Placeholder: a moving test pattern",
+      "hasSound": true
+    },
+    {
+      "id": "photo-two",
+      "type": "memory",
+      "theme": "lime",
+      "kind": "image",
+      "src": "placeholder-landscape.jpg",
+      "caption": "Placeholder group photo",
+      "alt": "Placeholder: hills under a blue sky"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+# Memories Wrapped: design
+
+`PLAN.md` stays the base document. This design adds the why and changes the parts listed here. Where the two disagree, this file wins.
+
+Items marked **(proposed)** were not asked for; they are suggestions to accept or strike.
+
+## Why
+
+A look back over the past year and the moments the group shared. Success on 31 December is a room of 10-20 people dying of laughter and placing bets, out loud, on which moment or number wins.
+
+## Goals
+
+- Every reveal lands when Radislav decides, not when a timer does.
+- Text is short, concrete and readable from the back of the room.
+- Radislav can link any photo or video to any slide alone, by editing one JSON file.
+
+## Non-goals
+
+- Recording bets, names or scores in the app. Betting happens in the room.
+- Letting the room change results. All content is fixed before the show.
+- Opening the show from other devices. It is possible later with Vite's `--host` flag, but is off.
+- Everything already out of scope in `PLAN.md`.
+
+## What would make it a failure
+
+- An answer appearing before the room has finished betting.
+- A slide moving on while people are still laughing.
+- A stray click spoiling a reveal.
+
+## Approaches considered
+
+1. **Manual reveal (picked).** The slide shows its setup and waits for a tap. Best comic timing; someone has to stay at the computer. Radislav will.
+2. **Countdown reveal.** Hands-free, but cuts off arguments or drags.
+3. **Bets entered on screen.** Most competitive, but typing for 10-20 people slows the show and adds the most work.
+
+## Slides move in steps
+
+There are no slide timers. This removes `durationMs`, timed auto-advance and the timer tests from `PLAN.md`. Each slide has one or more steps, and "next" moves one step.
+
+| Slide | Before the reveal | After the reveal |
+|---|---|---|
+| `intro` | Title and Start button | (none) |
+| `stat` | Kicker and a large "?" | Number counts up, then the caption |
+| `memory` photo | Photo and caption | (none) |
+| `memory` video | Plays once, holds its last frame | (none) |
+| `guess` | Question and slider | "Lock it in" counts up to the answer, then the reaction text |
+| `break` | Chair and counter | Final count and `doneText` |
+| `scratch` | Covered photo | Photo and caption |
+| `race` | Title and the five names, no values | Bars race, then settle on the ranking |
+| `summary` | Totals, save card, replay | (none) |
+
+- The race shows its names in an order that does not give away the ranking, so the room has something to bet on.
+- `guess`: Radislav sets the slider to whatever the room shouts loudest. It never changes the answer.
+- "Next" during a reveal animation jumps to the end of that animation. It never skips to the next slide.
+- **(proposed)** "Next" is ignored for 400 ms after each step, so a double click cannot spoil a reveal.
+- Going back opens the previous slide at its first step.
+- Progress bars show one segment per slide, filled once that slide is finished.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| Click right two thirds, or Right arrow | Next step |
+| Click left third, or Left arrow | Previous slide |
+| Space | Pause or resume a video |
+| `M`, `F` | Mute, full screen |
+
+- **(proposed)** Page Down and Page Up also work, so a presentation clicker can run the show.
+- **(proposed)** Hold-to-pause is dropped. Without timers it has almost no purpose.
+- On `guess`, `break` and `scratch`, clicks inside the game never change slide. Right arrow works only once the game is finished.
+- **(proposed)** Shift + Right arrow always skips to the next slide, in case a game misbehaves during the show.
+
+## Linking media
+
+1. Put original files in `media-src/`.
+2. Run `npm run media`.
+3. Write the original filename in `content/story.json`:
+
+```json
+{
+  "id": "beach",
+  "type": "memory",
+  "theme": "coral",
+  "kind": "image",
+  "src": "IMG_2041.HEIC",
+  "caption": "Nobody checked the tide.",
+  "alt": "Us on the beach"
+}
+```
+
+- `src`, `image` and `music.src` all take original filenames, matched without regard to upper or lower case.
+- Converted files keep the full original name (`IMG_2041.HEIC.webp`), so a photo and a video that share a number do not collide.
+- A missing file fails validation with the slide `id`, the filename, and whether the original is missing or `npm run media` has not been run.
+
+### iPhone files
+
+- **HEIC:** the standard `sharp` install cannot be relied on to open it. **(proposed)** Add `heic-convert` as a development dependency.
+- **HDR video:** detect it with `ffprobe` and tone-map to normal colour, so it does not look washed out.
+- `ffmpeg` was not found on this computer on 26 December and must be installed before videos can be processed.
+- One real iPhone photo and one real video, supplied by Radislav, are tested in M1. They stay gitignored.
+
+## Look and text
+
+- The frame stays 9:16. On a 1920x1080 screen that is about 608 pixels wide, so type is large and layouts hold one idea each.
+- **(proposed)** Validation warns, without failing, when a title, kicker, question or prompt passes 50 characters or a caption passes 60.
+- Colours, fonts, brand name and logo are settled during the build. Milestone reviews are the place to do it.
+
+## Changes to milestones
+
+- **M1:** replace the timer and hold checks with: stepping, going back and double-click protection work and are tested; the iPhone photo and video play correctly. A `stat` slide waits for its reveal.
+- **M2:** add: each game can be bet on before anything is given away.
+- M3, M4 and the order of cuts are unchanged. If the race is cut to a static top 5, it still waits for a tap to reveal.
+
+## Left to the builder
+
+Component structure, animation curves, how race lead changes are scripted, and placeholder media, all within `PLAN.md`.
