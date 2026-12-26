@@ -1,0 +1,13 @@
+# Personal media: never commit
+media-src/
+public/media/
+
+# Claude Code
+.claude/
+CLAUDE.md
+
+# Dependencies and build output
+node_modules/
+dist/
+*.local
+*.log
