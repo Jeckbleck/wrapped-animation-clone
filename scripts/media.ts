@@ -1,13 +1,13 @@
 // Converts everything in media-src/ into browser-ready files in public/media/.
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, readdir, rename, rm, stat } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import convertHeic from "heic-convert";
 import sharp from "sharp";
 import { mediaKind, outputName, posterName } from "../src/content/media.ts";
-import { OUTPUT, SOURCE } from "./paths.ts";
+import { OUTPUT, SOURCE, makeFolders, originals } from "./paths.ts";
 
 const run = promisify(execFile);
 
@@ -84,26 +84,35 @@ function explain(error: unknown): string {
   return stderr?.toString().trim() || message;
 }
 
-await mkdir(SOURCE, { recursive: true });
+makeFolders();
 await mkdir(OUTPUT, { recursive: true });
 
 let failed = 0;
-for (const file of (await readdir(SOURCE)).sort()) {
+const seen = new Map<string, string>();
+for (const input of originals()) {
+  const file = path.basename(input);
+  const shown = path.relative(SOURCE, input);
   const kind = mediaKind(file);
   if (!kind) {
-    console.log(`skipped    ${file} (not a photo, video or audio file)`);
+    console.log(`skipped    ${shown} (not a photo, video or audio file)`);
     continue;
   }
-  const input = path.join(SOURCE, file);
   const output = outputName(file)!;
+  const twin = seen.get(output);
+  if (twin) {
+    failed++;
+    console.error(`FAILED     ${shown}: has the same name as ${twin}. Rename one of them`);
+    continue;
+  }
+  seen.set(output, shown);
   try {
     const job = { image: convertImage, video: convertVideo, audio: convertAudio }[kind];
     let changed = await convert(input, output, job);
     if (kind === "video") changed = (await convert(path.join(OUTPUT, output), posterName(file), convertPoster)) || changed;
-    console.log(`${changed ? "converted " : "up to date"} ${file}`);
+    console.log(`${changed ? "converted " : "up to date"} ${shown}`);
   } catch (error) {
     failed++;
-    console.error(`FAILED     ${file}: ${explain(error)}`);
+    console.error(`FAILED     ${shown}: ${explain(error)}`);
   }
 }
 if (failed) process.exit(1);

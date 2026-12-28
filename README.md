@@ -46,9 +46,9 @@ Page Up and Page Down are there for presentation clickers.
 
 ## Adding your own photos and videos
 
-1. Put the original files in `media-src/`. iPhone HEIC photos and MOV videos are fine.
+1. Put the original files in `media-src/photos/`, `media-src/videos/` or `media-src/music/`. iPhone HEIC photos and MOV videos are fine. Give every file a different name, even across folders.
 2. Run `npm run media`.
-3. Write the original filename in `content/story.json`:
+3. Write the original filename, without the folder, in `content/story.json`:
 
 ```json
 {

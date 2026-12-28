@@ -1,13 +1,13 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { mediaKind, mediaRefs, outputName, posterName } from "../src/content/media.ts";
 import { lengthWarnings, parseStory } from "../src/content/schema.ts";
-import { OUTPUT, SOURCE, STORY } from "./paths.ts";
+import { OUTPUT, STORY, originals } from "./paths.ts";
 
 try {
   const story = parseStory(JSON.parse(readFileSync(STORY, "utf8")));
   const normalise = (name: string) => name.normalize("NFC").toLowerCase();
-  const originals = existsSync(SOURCE) ? readdirSync(SOURCE).map(normalise) : [];
+  const available = originals().map((file) => normalise(path.basename(file)));
 
   const problems = mediaRefs(story).flatMap(({ where, src, kind }) => {
     const actual = mediaKind(src);
@@ -15,7 +15,7 @@ try {
     if (actual !== kind) return [`${where}: "${src}" is ${actual}, but this slide needs ${kind}`];
     const outputs = [outputName(src)!, ...(kind === "video" ? [posterName(src)] : [])];
     if (outputs.every((name) => existsSync(path.join(OUTPUT, name)))) return [];
-    return originals.includes(normalise(src))
+    return available.includes(normalise(src))
       ? [`${where}: "${src}" has not been converted yet. Run: npm run media`]
       : [`${where}: "${src}" is not in the media-src folder`];
   });
