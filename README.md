@@ -93,7 +93,6 @@ Videos are silent unless `hasSound` is `true`.
 
 ## More detail
 
-- [PLAN.md](PLAN.md): the original plan
-- [Design](docs/superpowers/specs/2026-12-26-memories-wrapped-design.md): what changed since, and why
+- [Design](docs/superpowers/specs/2026-12-26-memories-wrapped-design.md): how the show works, and why
 
 The bundled Sofia Sans fonts have their own licence in `src/assets/fonts/LICENSE.txt`.
