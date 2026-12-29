@@ -1,11 +1,12 @@
-// Makes stand-in media for the placeholder story. Never overwrites a file.
+// Makes a placeholder story and stand-in media for it. Never overwrites a file.
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { copyFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { FOLDERS, makeFolders } from "./paths.ts";
+import { EXAMPLE_STORY, FOLDERS, STORY, makeFolders } from "./paths.ts";
 
 makeFolders();
+if (!existsSync(STORY)) copyFileSync(EXAMPLE_STORY, STORY);
 
 const picture = (width: number, height: number, sky: string, hill: string, sun: string) => Buffer.from(`
   <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 100 100" preserveAspectRatio="none">

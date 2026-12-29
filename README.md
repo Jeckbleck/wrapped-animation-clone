@@ -4,7 +4,7 @@ A tap-through "year in review" for a group of friends: joke stats, photos and vi
 
 Each answer stays hidden until the presenter reveals it, so the room has time to place bets. Only fullscreen videos move on by themselves, when they end.
 
-**Status:** all 24 slides play in order with music, using placeholder text, photos and videos. The games (guess, break, race, scratch), the song vote and the summary are not built, and the story does not use them.
+**Status:** all 24 slides play in order, with music if you add songs. The games (guess, break, race, scratch), the song vote and the summary are not built, and the story does not use them.
 
 ## Setup
 
@@ -23,7 +23,7 @@ npm run media
 npm run dev
 ```
 
-`npm run placeholders` makes stand-in photos and a video, because real media is never stored in git. The songs named in `content/story.json` are not in git either: add your own, or remove the `music` lines.
+`npm run placeholders` makes stand-in photos, a video and, if you have none yet, `content/story.json` from `content/story.example.json`. The real story and media are never stored in git.
 
 ## Running the show
 
@@ -97,7 +97,7 @@ Slides play in the order they appear in `content/story.json`. Each needs a uniqu
 
 ## Privacy
 
-`media-src/` and `public/media/` are ignored by git, so photos and videos are never committed. Keep your own backup of `media-src/`. The text in `content/story.json` **is** committed, so think about names and private jokes before making the repository public.
+`content/story.json`, `media-src/` and `public/media/` are ignored by git, so your text, photos, videos and songs are never committed. Keep your own backup of `content/story.json` and `media-src/`. Only the placeholder text in `content/story.example.json` is shared.
 
 ## More detail
 

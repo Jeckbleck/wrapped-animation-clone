@@ -6,7 +6,6 @@
       "id": "slide-01",
       "type": "intro",
       "theme": "ink",
-      "music": "nishto.mp3",
       "title": "Your year, wrapped",
       "subtitle": "Nobody comes out of this looking good.",
       "startLabel": "Press to start"
@@ -23,7 +22,6 @@
       "id": "slide-03",
       "type": "video",
       "theme": "ink",
-      "music": "moyata_supruga.mp3",
       "src": "placeholder-video.mp4",
       "alt": "Placeholder: a moving test pattern",
       "text": "Text over the video compilation"
@@ -32,7 +30,6 @@
       "id": "slide-04",
       "type": "basic",
       "theme": "lime",
-      "music": "Ima_li_rozhdenik.mp3",
       "title": "Slide 4 title",
       "text": "One short line of text goes here."
     },
@@ -40,7 +37,6 @@
       "id": "slide-05",
       "type": "video",
       "theme": "ink",
-      "music": "Ima_li_rozhdenik.mp3",
       "src": "placeholder-video.mp4",
       "alt": "Placeholder: a moving test pattern"
     },
@@ -48,7 +44,6 @@
       "id": "slide-06",
       "type": "basic",
       "theme": "coral",
-      "music": "moyata_kvartira.mp3",
       "title": "Slide 6 title",
       "text": "One short line of text goes here.",
       "media": "placeholder-portrait.jpg",
@@ -58,7 +53,6 @@
       "id": "slide-07",
       "type": "top5",
       "theme": "violet",
-      "music": "moyata_kvartira.mp3",
       "title": "Slide 7: top five",
       "entries": [
         {
@@ -90,7 +84,6 @@
       "id": "slide-08",
       "type": "basic",
       "theme": "lime",
-      "music": "cak_cak.mp3",
       "title": "Slide 8 title",
       "text": "One short line of text goes here."
     },
@@ -98,7 +91,6 @@
       "id": "slide-09",
       "type": "top5",
       "theme": "coral",
-      "music": "cak_cak.mp3",
       "title": "Slide 9: top five",
       "entries": [
         {
@@ -130,7 +122,6 @@
       "id": "slide-10",
       "type": "top5",
       "theme": "ink",
-      "music": "cak_cak.mp3",
       "title": "Slide 10: top five",
       "entries": [
         {
@@ -162,7 +153,6 @@
       "id": "slide-11",
       "type": "top5",
       "theme": "lime",
-      "music": "cak_cak.mp3",
       "title": "Slide 11: top five",
       "entries": [
         {
