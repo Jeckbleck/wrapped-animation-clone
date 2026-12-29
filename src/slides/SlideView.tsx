@@ -3,6 +3,7 @@ import type { EngineEvent, Phase } from "../engine/state.ts";
 import { BasicSlide } from "./BasicSlide.tsx";
 import { IntroSlide } from "./IntroSlide.tsx";
 import { MemorySlide } from "./MemorySlide.tsx";
+import { StackSlide } from "./StackSlide.tsx";
 import { StatSlide } from "./StatSlide.tsx";
 import { Top5Slide } from "./Top5Slide.tsx";
 import { VideoSlide } from "./VideoSlide.tsx";
@@ -29,7 +30,11 @@ export function SlideView({ slide, index, phase, step, send }: Props) {
     case "video":
       return <VideoSlide slide={slide} onEnded={() => send("ended")} />;
     case "top5":
-      return <Top5Slide slide={slide} index={index} step={step} />;
+      return slide.layout === "stack" ? (
+        <StackSlide slide={slide} index={index} step={step} onNext={() => send("next")} />
+      ) : (
+        <Top5Slide slide={slide} index={index} step={step} />
+      );
     case "vs":
       return <VsSlide slide={slide} phase={phase} onFinish={() => send("finish")} />;
     default:

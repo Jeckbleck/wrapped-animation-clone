@@ -74,14 +74,14 @@ Slides play in the order they appear in `content/story.json`. Each needs a uniqu
 | `intro` | `title`, `subtitle`, `startLabel` |
 | `basic` | `title`, and optionally `text`, `media` (a photo or video), `alt`, `hasSound` |
 | `video` | `src`, `alt`, and optionally `text`, `hasSound`, `fit` |
-| `top5` | `title`, and exactly five `entries`, first place first. Each has a `label`, and optionally `media`, `alt`, `hasSound` |
+| `top5` | `title`, optionally `layout`, and exactly five `entries`, first place first. Each has a `label`, and optionally `media`, `alt`, `hasSound` |
 | `vs` | `title`, `left` and `right` (each a `label` and a `value`), and optionally `caption` |
 | `stat` | `kicker`, `value`, `unit`, `caption`, and optionally `image` |
 | `memory` | `kind` (`image` or `video`), `src`, `caption`, `alt`, and optionally `hasSound` |
 
 - **Videos** are silent unless `hasSound` is `true`.
 - **`video`** fills the whole frame, which cuts the sides off a landscape video. Add `"fit": "contain"` to show all of it over a blurred background.
-- **`top5`** first lists the names from A to Z, then each press shows one place, from five to one, then the full list.
+- **`top5`** first lists the names from A to Z, then each press shows one place, from five to one, then the full list. With `"layout": "stack"` it is a crooked stack of photos instead: slide each one left or right, or press as usual, then all five appear together above the list.
 - **Music:** any slide can have `"music": "song.mp3"`, a file in `media-src/music/`. It loops, carries on if the next slide names the same song, and drops in volume under a video with sound. A slide without `music` is silent.
 
 ## Commands

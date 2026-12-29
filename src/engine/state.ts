@@ -1,6 +1,10 @@
 import type { Slide } from "../content/schema.ts";
 
-export type SlideKind = Slide["type"];
+/** A top 5 laid out as a stack of photos takes different steps, so it counts as its own kind. */
+export type SlideKind = Slide["type"] | "stack";
+
+export const kindOf = (slide: Slide): SlideKind =>
+  slide.type === "top5" && slide.layout === "stack" ? "stack" : slide.type;
 
 /**
  * setup:     waiting, nothing given away yet
@@ -12,7 +16,7 @@ export type Phase = "setup" | "revealing" | "done";
 export type EngineState = {
   index: number;
   phase: Phase;
-  /** Places shown so far on a top 5. 0 everywhere else. */
+  /** Places shown so far on a top 5, or photos slid away on a stack. 0 everywhere else. */
   step: number;
   /** Goes up every time a slide is entered, so returning to one starts it fresh. */
   visit: number;
@@ -36,8 +40,11 @@ export const GUARD_MS = 400;
 
 /** Number five up to number one, then the full list. */
 export const TOP5_STEPS = 6;
+/** Five photos slid away. The last one gives way to the pile and the list. */
+export const STACK_STEPS = 5;
+const STEPS: Partial<Record<SlideKind, number>> = { top5: TOP5_STEPS, stack: STACK_STEPS };
 
-const TAP_TO_REVEAL: SlideKind[] = ["stat", "race", "vs", "top5"];
+const TAP_TO_REVEAL: SlideKind[] = ["stat", "race", "vs", "top5", "stack"];
 export const GAMES: SlideKind[] = ["guess", "break", "scratch"];
 
 const enter = (slides: SlideKind[], index: number, visit: number, now: number): EngineState => {
@@ -49,6 +56,7 @@ export const initialState = (slides: SlideKind[]) => enter(slides, 0, 0, -Infini
 
 export function reducer(state: EngineState, event: EngineEvent, slides: SlideKind[]): EngineState {
   const { now } = event;
+  const steps = STEPS[slides[state.index]];
   const visit = state.visit + 1;
   const forward = () => (state.index < slides.length - 1 ? enter(slides, state.index + 1, visit, now) : state);
 
@@ -57,9 +65,9 @@ export function reducer(state: EngineState, event: EngineEvent, slides: SlideKin
       if (now - state.changedAt < GUARD_MS) return state;
       if (state.phase === "done") return forward();
       if (GAMES.includes(slides[state.index])) return state;
-      if (slides[state.index] === "top5") {
+      if (steps) {
         const step = state.step + 1;
-        return { ...state, step, phase: step < TOP5_STEPS ? "revealing" : "done", changedAt: now };
+        return { ...state, step, phase: step < steps ? "revealing" : "done", changedAt: now };
       }
       return { ...state, phase: state.phase === "setup" ? "revealing" : "done", changedAt: now };
     case "back":

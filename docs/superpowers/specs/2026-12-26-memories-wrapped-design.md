@@ -118,6 +118,7 @@ Radislav's own slide plan sets the order and types of the 24 slides. It override
 - **New types:** `basic` (text, with an optional photo or video), `video` (fullscreen, with optional text), `top5` and `vs`.
 - `video` slides move on by themselves when the video ends. They are the only slides that do.
 - `top5` shows the five names in alphabetical order to bet on, then one place per press from five to one, then the full list.
+- `top5` with `"layout": "stack"` (slide 7): photos in a crooked stack, fifth place on top, with the name below. Each is dragged left or right, or pressed away. The last one gives way to all five photos overlapping slightly, sized by rank, above the written list.
 - `vs` starts as an even pie with hidden numbers. A press starts both counts; the loser leads first and the winner overtakes late.
 - The intro loops until someone presses anywhere on it.
 - Music belongs to slides instead of the whole story. The same song on neighbouring slides plays without a break.

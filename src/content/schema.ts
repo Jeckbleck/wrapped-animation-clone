@@ -32,7 +32,7 @@ const slideSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({
     ...base, type: z.literal("top5"),
-    title: z.string(),
+    title: z.string(), layout: z.enum(["stack"]).optional(),
     entries: z.array(z.strictObject({
       label: z.string(), media: z.string().optional(), alt: z.string().optional(), hasSound: z.boolean().optional(),
     })).length(5),

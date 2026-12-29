@@ -1,17 +1,20 @@
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useCallback, useEffect, useMemo, useReducer, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { useMusic } from "../audio/useMusic.ts";
 import { mediaUrl } from "../content/media.ts";
 import type { Slide, Story } from "../content/schema.ts";
 import { SlideView } from "../slides/SlideView.tsx";
 import { PlaybackContext } from "./playback.ts";
 import { ProgressBar } from "./ProgressBar.tsx";
-import { GAMES, TOP5_STEPS, initialState, reducer, type EngineEvent, type EngineState } from "./state.ts";
+import { GAMES, TOP5_STEPS, initialState, kindOf, reducer, type EngineEvent, type EngineState } from "./state.ts";
 import { useIdleCursor } from "./useIdleCursor.ts";
 import { usePreload } from "./usePreload.ts";
 
+/** Further than a hand shakes while clicking. */
+const DRAG_PX = 12;
+
 export function StoryPlayer({ story }: { story: Story }) {
-  const [kinds] = useState(() => story.slides.map((slide) => slide.type));
+  const [kinds] = useState(() => story.slides.map(kindOf));
   const [state, dispatch] = useReducer(
     (current: EngineState, event: EngineEvent) => reducer(current, event, kinds),
     kinds,
@@ -49,7 +52,18 @@ export function StoryPlayer({ story }: { story: Story }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [send]);
 
+  // Letting go after a drag also counts as a click, and must not change slide.
+  const press = useRef({ x: 0, y: 0, moved: false });
+  const onPressStart = (event: PointerEvent) => {
+    press.current = { x: event.clientX, y: event.clientY, moved: false };
+  };
+  const onPressMove = (event: PointerEvent) => {
+    const { x, y } = press.current;
+    if (event.buttons && Math.hypot(event.clientX - x, event.clientY - y) > DRAG_PX) press.current.moved = true;
+  };
+
   const onStageClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (press.current.moved) return;
     if (GAMES.includes(slide.type)) return;
     if (slide.type === "intro") return send("next");
     const { left, width } = event.currentTarget.getBoundingClientRect();
@@ -59,7 +73,7 @@ export function StoryPlayer({ story }: { story: Story }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className={idle ? "room idle" : "room"} data-theme={slide.theme}>
-        <div className="stage" onClick={onStageClick}>
+        <div className="stage" onPointerDown={onPressStart} onPointerMove={onPressMove} onClick={onStageClick}>
           <AnimatePresence initial={false}>
             <motion.div
               key={state.visit}
@@ -84,6 +98,7 @@ export function StoryPlayer({ story }: { story: Story }) {
 
 /** Whether a photo or video is behind the progress bars. */
 function isOverMedia(slide: Slide, step: number): boolean {
+  if (kindOf(slide) === "stack") return false;
   if (slide.type === "top5") return step > 0 && step < TOP5_STEPS && !!slide.entries[TOP5_STEPS - step - 1].media;
   return slide.type === "memory" || slide.type === "video";
 }

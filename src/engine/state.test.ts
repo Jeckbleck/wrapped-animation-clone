@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GUARD_MS, TOP5_STEPS, initialState, reducer, type EngineState, type SlideKind } from "./state.ts";
+import { GUARD_MS, TOP5_STEPS, initialState, kindOf, reducer, type EngineState, type SlideKind } from "./state.ts";
 
 const run = (slides: SlideKind[]) => {
   let now = 0;
@@ -58,6 +58,29 @@ describe("top 5", () => {
     s.send("next"); s.send("next"); s.send("skip"); s.send("back");
     expect(s.at()).toEqual([0, "setup"]);
     expect(s.step()).toBe(0);
+  });
+});
+
+describe("photo stack", () => {
+  it("slides five photos away one press at a time, then moves on from the pile", () => {
+    const s = run(["stack", "basic"]);
+    expect(s.at()).toEqual([0, "setup"]);
+    for (let gone = 1; gone < 5; gone++) {
+      expect(s.send("next")).toEqual([0, "revealing"]);
+      expect(s.step()).toBe(gone);
+    }
+    expect(s.send("next")).toEqual([0, "done"]);
+    expect(s.step()).toBe(5);
+    expect(s.send("next")).toEqual([1, "done"]);
+  });
+});
+
+describe("kindOf", () => {
+  it("tells a stacked top 5 from a normal one", () => {
+    const entries = Array.from({ length: 5 }, () => ({ label: "a" }));
+    const top5 = { id: "t", type: "top5", theme: "ink", title: "t", entries } as const;
+    expect(kindOf(top5)).toBe("top5");
+    expect(kindOf({ ...top5, layout: "stack" })).toBe("stack");
   });
 });
 

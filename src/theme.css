@@ -50,7 +50,7 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .intro { display: flex; flex-direction: column; justify-content: flex-end; gap: 5cqw; padding: 12cqw 8cqw; }
 .intro > * { position: relative; }
 .intro .ribbon { position: absolute; }
-.intro .heading { font-size: 27cqw; line-height: 0.84; }
+.intro .heading { line-height: 0.84; }
 
 .intro .heading { display: flex; flex-wrap: wrap; column-gap: 0.22em; }
 .intro-word { display: inline-block; white-space: nowrap; }
@@ -105,6 +105,33 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .top5-list li.first { font-size: 12cqw; }
 .top5-list li.first b { font-size: 25cqw; }
 .top5-list span { min-width: 0; overflow-wrap: break-word; }
+
+.stack { display: flex; flex-direction: column; gap: 5cqw; padding: 13cqw 8cqw 8cqw; }
+.stack > * { position: relative; }
+.stack .ribbon { position: absolute; }
+/* Reaches the slide's edges. Everything inside is measured against this area, not the slide. */
+.stack-area { flex: 1; min-height: 0; margin: 0 -8cqw; container-type: size; }
+.photo-card {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  translate: calc(var(--left) * 1cqw) calc(var(--top) * 1cqh);
+  height: min(86cqh, 78cqw / var(--ratio));
+  aspect-ratio: var(--ratio);
+}
+.photo-card.on-top { cursor: grab; }
+.photo-card.on-top:active { cursor: grabbing; }
+.pile-photo { position: absolute; }
+.photo, .no-photo { display: block; width: 100%; height: 100%; object-fit: cover; border: 1.4cqw solid #fff; box-shadow: 0 1cqw 4cqw #0006; pointer-events: none; }
+.no-photo { display: grid; place-items: center; container-type: size; background: var(--ribbon); }
+.no-photo b { font: 1000 60cqmin / 1 "Sofia Extra", sans-serif; }
+/* Fixed height, so a longer name does not resize the photos. */
+.stack-label { height: 34cqw; display: grid; grid-template-columns: auto 1fr; gap: 5cqw; align-items: center; }
+.stack-label b { font: 1000 42cqw / 0.75 "Sofia Extra", sans-serif; }
+.stack-label p { font: 900 12cqw / 0.92 "Sofia Extra", sans-serif; text-wrap: balance; overflow-wrap: break-word; }
+.stack-list { list-style: none; padding: 0; display: grid; gap: 1.5cqw; }
+.stack-list li { display: grid; grid-template-columns: 8cqw 1fr; align-items: baseline; font: 900 8.5cqw / 0.95 "Sofia Extra", sans-serif; }
+.stack-list li:first-child { font-size: 11cqw; }
 
 .place-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4cqw; }
 .place-text b { font: 1000 60cqw / 0.72 "Sofia Extra", sans-serif; transform-origin: left bottom; }

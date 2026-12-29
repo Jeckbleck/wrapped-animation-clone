@@ -3,10 +3,10 @@ import { useEffect, useRef } from "react";
 import { mediaUrl, posterUrl } from "../content/media.ts";
 import { usePlayback } from "../engine/playback.ts";
 
-type Props = { src: string; alt?: string; hasSound?: boolean; className: string; onEnded?: () => void };
+type Props = { src: string; alt?: string; hasSound?: boolean; className: string; paused?: boolean; onEnded?: () => void };
 
 /** A video that plays once and holds its last frame. Space pauses and resumes. */
-export function Clip({ src, alt, hasSound = false, className, onEnded }: Props) {
+export function Clip({ src, alt, hasSound = false, className, paused = false, onEnded }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const ended = useRef(onEnded);
   ended.current = onEnded;
@@ -15,7 +15,7 @@ export function Clip({ src, alt, hasSound = false, className, onEnded }: Props) 
 
   useEffect(() => {
     const video = ref.current!;
-    if (!present) return video.pause();
+    if (!present || paused) return video.pause();
 
     const play = () => void video.play().catch(() => {}); // Interrupted by leaving the slide.
     play();
@@ -49,7 +49,7 @@ export function Clip({ src, alt, hasSound = false, className, onEnded }: Props) 
       video.pause();
       quiet();
     };
-  }, [present, hasSound, onVideoSound]);
+  }, [present, paused, hasSound, onVideoSound]);
 
   return (
     <video
