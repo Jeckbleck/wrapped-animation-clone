@@ -4,30 +4,35 @@ import type { Story } from "../content/schema.ts";
 
 const AHEAD = 2;
 
-/** Loads the media of the next two slides, and lets go of anything older. */
+/**
+ * Loads the photos and video stills of this slide and the next two, and lets go of anything older.
+ * Only one video per upcoming slide, because browsers share six connections between all downloads.
+ */
 export function usePreload(story: Story, index: number) {
   const held = useRef(new Map<string, HTMLImageElement | HTMLVideoElement>());
   useEffect(() => {
-    const upcoming = { ...story, music: undefined, slides: story.slides.slice(index + 1, index + 1 + AHEAD) };
     const next = new Map<string, HTMLImageElement | HTMLVideoElement>();
     const image = (url: string) => {
       const element = (held.current.get(url) as HTMLImageElement | undefined) ?? new Image();
       if (!element.src) element.src = url;
       next.set(url, element);
     };
-    for (const { src, kind } of mediaRefs(upcoming)) {
-      const url = mediaUrl(src);
-      if (kind === "image") {
-        image(url);
-        continue;
+    const video = (url: string) => {
+      const element = (held.current.get(url) as HTMLVideoElement | undefined) ?? document.createElement("video");
+      if (!element.src) {
+        element.preload = "auto";
+        element.src = url;
       }
-      const video = (held.current.get(url) as HTMLVideoElement | undefined) ?? document.createElement("video");
-      if (!video.src) {
-        video.preload = "auto";
-        video.src = url;
+      next.set(url, element);
+    };
+    for (let i = index; i <= index + AHEAD && i < story.slides.length; i++) {
+      const refs = mediaRefs({ ...story, slides: [story.slides[i]] });
+      for (const { src, kind } of refs) {
+        if (kind === "image") image(mediaUrl(src));
+        if (kind === "video") image(posterUrl(src));
       }
-      next.set(url, video);
-      image(posterUrl(src));
+      const first = refs.find((ref) => ref.kind === "video");
+      if (first && i > index) video(mediaUrl(first.src));
     }
     held.current = next;
   }, [story, index]);

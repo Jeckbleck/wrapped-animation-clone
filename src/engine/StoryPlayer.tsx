@@ -1,9 +1,12 @@
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useCallback, useEffect, useReducer, useState, type MouseEvent } from "react";
-import type { Story } from "../content/schema.ts";
+import { useCallback, useEffect, useMemo, useReducer, useState, type MouseEvent } from "react";
+import { useMusic } from "../audio/useMusic.ts";
+import { mediaUrl } from "../content/media.ts";
+import type { Slide, Story } from "../content/schema.ts";
 import { SlideView } from "../slides/SlideView.tsx";
+import { PlaybackContext } from "./playback.ts";
 import { ProgressBar } from "./ProgressBar.tsx";
-import { GAMES, initialState, reducer, type EngineEvent, type EngineState } from "./state.ts";
+import { GAMES, TOP5_STEPS, initialState, reducer, type EngineEvent, type EngineState } from "./state.ts";
 import { useIdleCursor } from "./useIdleCursor.ts";
 import { usePreload } from "./usePreload.ts";
 
@@ -15,8 +18,12 @@ export function StoryPlayer({ story }: { story: Story }) {
     initialState,
   );
   const [muted, setMuted] = useState(false);
+  const [videoSound, setVideoSound] = useState(false);
+  const playback = useMemo(() => ({ muted, onVideoSound: setVideoSound }), [muted]);
+  const slide = story.slides[state.index];
   const idle = useIdleCursor();
   usePreload(story, state.index);
+  useMusic(slide.music ? mediaUrl(slide.music) : null, videoSound, muted);
 
   const send = useCallback(
     (type: EngineEvent["type"]) => dispatch({ type, now: performance.now() }),
@@ -42,10 +49,9 @@ export function StoryPlayer({ story }: { story: Story }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [send]);
 
-  const slide = story.slides[state.index];
-
   const onStageClick = (event: MouseEvent<HTMLDivElement>) => {
     if (GAMES.includes(slide.type)) return;
+    if (slide.type === "intro") return send("next");
     const { left, width } = event.currentTarget.getBoundingClientRect();
     send(event.clientX < left + width / 3 ? "back" : "next");
   };
@@ -64,14 +70,22 @@ export function StoryPlayer({ story }: { story: Story }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.35, ease: "easeOut" }}
             >
-              <SlideView slide={slide} index={state.index} phase={state.phase} muted={muted} send={send} />
+              <PlaybackContext value={playback}>
+                <SlideView slide={slide} index={state.index} phase={state.phase} step={state.step} send={send} />
+              </PlaybackContext>
             </motion.div>
           </AnimatePresence>
-          <ProgressBar count={story.slides.length} index={state.index} done={state.phase === "done"} overMedia={slide.type === "memory"} />
+          <ProgressBar count={story.slides.length} index={state.index} done={state.phase === "done"} overMedia={isOverMedia(slide, state.step)} />
         </div>
       </div>
     </MotionConfig>
   );
+}
+
+/** Whether a photo or video is behind the progress bars. */
+function isOverMedia(slide: Slide, step: number): boolean {
+  if (slide.type === "top5") return step > 0 && step < TOP5_STEPS && !!slide.entries[TOP5_STEPS - step - 1].media;
+  return slide.type === "memory" || slide.type === "video";
 }
 
 function toggleFullScreen() {

@@ -3,58 +3,349 @@
   "year": 2026,
   "slides": [
     {
-      "id": "intro",
+      "id": "slide-01",
       "type": "intro",
       "theme": "ink",
+      "music": "nishto.mp3",
       "title": "Your year, wrapped",
       "subtitle": "Nobody comes out of this looking good.",
-      "startLabel": "Start"
+      "startLabel": "Press to start"
     },
     {
-      "id": "where-to-eat",
-      "type": "stat",
-      "theme": "lime",
-      "kicker": "Time spent deciding where to eat",
-      "value": 312,
-      "unit": "hours",
-      "caption": "We got the same pizza every time."
-    },
-    {
-      "id": "photo-one",
-      "type": "memory",
-      "theme": "coral",
-      "kind": "image",
-      "src": "placeholder-portrait.jpg",
-      "caption": "Placeholder photo",
-      "alt": "Placeholder: a sunset over hills"
-    },
-    {
-      "id": "five-minutes-away",
-      "type": "stat",
-      "theme": "violet",
-      "kicker": "Times someone said “five minutes away”",
-      "value": 1204,
-      "unit": "times",
-      "caption": "Average arrival: 47 minutes."
-    },
-    {
-      "id": "video-one",
-      "type": "memory",
+      "id": "slide-02",
+      "type": "video",
       "theme": "ink",
-      "kind": "video",
       "src": "placeholder-video.mp4",
-      "caption": "Placeholder video",
       "alt": "Placeholder: a moving test pattern",
       "hasSound": true
     },
     {
-      "id": "photo-two",
-      "type": "memory",
+      "id": "slide-03",
+      "type": "video",
+      "theme": "ink",
+      "music": "moyata_supruga.mp3",
+      "src": "placeholder-video.mp4",
+      "alt": "Placeholder: a moving test pattern",
+      "text": "Text over the video compilation"
+    },
+    {
+      "id": "slide-04",
+      "type": "basic",
       "theme": "lime",
-      "kind": "image",
-      "src": "placeholder-landscape.jpg",
-      "caption": "Placeholder group photo",
-      "alt": "Placeholder: hills under a blue sky"
+      "music": "Ima_li_rozhdenik.mp3",
+      "title": "Slide 4 title",
+      "text": "One short line of text goes here."
+    },
+    {
+      "id": "slide-05",
+      "type": "video",
+      "theme": "ink",
+      "music": "Ima_li_rozhdenik.mp3",
+      "src": "placeholder-video.mp4",
+      "alt": "Placeholder: a moving test pattern"
+    },
+    {
+      "id": "slide-06",
+      "type": "basic",
+      "theme": "coral",
+      "music": "moyata_kvartira.mp3",
+      "title": "Slide 6 title",
+      "text": "One short line of text goes here.",
+      "media": "placeholder-portrait.jpg",
+      "alt": "Placeholder"
+    },
+    {
+      "id": "slide-07",
+      "type": "top5",
+      "theme": "violet",
+      "music": "moyata_kvartira.mp3",
+      "title": "Slide 7: top five",
+      "entries": [
+        {
+          "label": "Cherry memory",
+          "media": "placeholder-video.mp4",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Apple memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Elderberry memory"
+        },
+        {
+          "label": "Banana memory",
+          "media": "placeholder-landscape.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Damson memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        }
+      ]
+    },
+    {
+      "id": "slide-08",
+      "type": "basic",
+      "theme": "lime",
+      "music": "cak_cak.mp3",
+      "title": "Slide 8 title",
+      "text": "One short line of text goes here."
+    },
+    {
+      "id": "slide-09",
+      "type": "top5",
+      "theme": "coral",
+      "music": "cak_cak.mp3",
+      "title": "Slide 9: top five",
+      "entries": [
+        {
+          "label": "Cherry memory",
+          "media": "placeholder-video.mp4",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Apple memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Elderberry memory"
+        },
+        {
+          "label": "Banana memory",
+          "media": "placeholder-landscape.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Damson memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        }
+      ]
+    },
+    {
+      "id": "slide-10",
+      "type": "top5",
+      "theme": "ink",
+      "music": "cak_cak.mp3",
+      "title": "Slide 10: top five",
+      "entries": [
+        {
+          "label": "Cherry memory",
+          "media": "placeholder-video.mp4",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Apple memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Elderberry memory"
+        },
+        {
+          "label": "Banana memory",
+          "media": "placeholder-landscape.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Damson memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        }
+      ]
+    },
+    {
+      "id": "slide-11",
+      "type": "top5",
+      "theme": "lime",
+      "music": "cak_cak.mp3",
+      "title": "Slide 11: top five",
+      "entries": [
+        {
+          "label": "Cherry memory",
+          "media": "placeholder-video.mp4",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Apple memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Elderberry memory"
+        },
+        {
+          "label": "Banana memory",
+          "media": "placeholder-landscape.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Damson memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        }
+      ]
+    },
+    {
+      "id": "slide-12",
+      "type": "basic",
+      "theme": "violet",
+      "title": "Slide 12 title",
+      "text": "One short line of text goes here.",
+      "media": "placeholder-landscape.jpg",
+      "alt": "Placeholder"
+    },
+    {
+      "id": "slide-13",
+      "type": "basic",
+      "theme": "coral",
+      "title": "Slide 13 title",
+      "text": "One short line of text goes here."
+    },
+    {
+      "id": "slide-14",
+      "type": "top5",
+      "theme": "violet",
+      "title": "Slide 14: top five",
+      "entries": [
+        {
+          "label": "Cherry memory",
+          "media": "placeholder-video.mp4",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Apple memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Elderberry memory"
+        },
+        {
+          "label": "Banana memory",
+          "media": "placeholder-landscape.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Damson memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        }
+      ]
+    },
+    {
+      "id": "slide-15",
+      "type": "basic",
+      "theme": "lime",
+      "title": "Slide 15 title",
+      "text": "One short line of text goes here.",
+      "media": "placeholder-video.mp4",
+      "alt": "Placeholder"
+    },
+    {
+      "id": "slide-16",
+      "type": "basic",
+      "theme": "ink",
+      "title": "Slide 16 title",
+      "text": "One short line of text goes here."
+    },
+    {
+      "id": "slide-17",
+      "type": "basic",
+      "theme": "coral",
+      "title": "Slide 17 title",
+      "text": "One short line of text goes here.",
+      "media": "placeholder-portrait.jpg",
+      "alt": "Placeholder"
+    },
+    {
+      "id": "slide-18",
+      "type": "top5",
+      "theme": "lime",
+      "title": "Slide 18: top five",
+      "entries": [
+        {
+          "label": "Cherry memory",
+          "media": "placeholder-video.mp4",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Apple memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Elderberry memory"
+        },
+        {
+          "label": "Banana memory",
+          "media": "placeholder-landscape.jpg",
+          "alt": "Placeholder"
+        },
+        {
+          "label": "Damson memory",
+          "media": "placeholder-portrait.jpg",
+          "alt": "Placeholder"
+        }
+      ]
+    },
+    {
+      "id": "slide-19",
+      "type": "basic",
+      "theme": "violet",
+      "title": "Slide 19 title",
+      "text": "One short line of text goes here."
+    },
+    {
+      "id": "slide-20",
+      "type": "vs",
+      "theme": "ink",
+      "title": "Slide 20: who did it more?",
+      "left": {
+        "label": "Left name",
+        "value": 47
+      },
+      "right": {
+        "label": "Right name",
+        "value": 53
+      },
+      "caption": "One line about the winner."
+    },
+    {
+      "id": "slide-21",
+      "type": "basic",
+      "theme": "lime",
+      "title": "Slide 21 title",
+      "text": "One short line of text goes here."
+    },
+    {
+      "id": "slide-22",
+      "type": "basic",
+      "theme": "coral",
+      "title": "Slide 22 title",
+      "text": "One short line of text goes here.",
+      "media": "placeholder-landscape.jpg",
+      "alt": "Placeholder"
+    },
+    {
+      "id": "slide-23",
+      "type": "video",
+      "theme": "ink",
+      "src": "placeholder-video.mp4",
+      "alt": "Placeholder: a moving test pattern",
+      "text": "Second to last video"
+    },
+    {
+      "id": "slide-24",
+      "type": "video",
+      "theme": "ink",
+      "src": "placeholder-video.mp4",
+      "alt": "Placeholder: a moving test pattern",
+      "hasSound": true
     }
   ]
 }

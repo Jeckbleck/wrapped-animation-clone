@@ -3,8 +3,11 @@ import { z } from "zod";
 const base = {
   id: z.string().min(1),
   theme: z.enum(["lime", "coral", "violet", "ink"]),
+  music: z.string().optional(),
 };
 const entry = z.strictObject({ label: z.string(), value: z.number() });
+
+const side = z.strictObject({ label: z.string(), value: z.number().nonnegative() });
 
 const slideSchema = z.discriminatedUnion("type", [
   z.strictObject({ ...base, type: z.literal("intro"), title: z.string(), subtitle: z.string(), startLabel: z.string() }),
@@ -16,6 +19,29 @@ const slideSchema = z.discriminatedUnion("type", [
     ...base, type: z.literal("memory"),
     kind: z.enum(["image", "video"]), src: z.string(), caption: z.string(), alt: z.string(),
     hasSound: z.boolean().optional(),
+  }),
+  z.strictObject({
+    ...base, type: z.literal("basic"),
+    title: z.string(), text: z.string().optional(),
+    media: z.string().optional(), alt: z.string().optional(), hasSound: z.boolean().optional(),
+  }),
+  z.strictObject({
+    ...base, type: z.literal("video"),
+    src: z.string(), alt: z.string(), text: z.string().optional(), hasSound: z.boolean().optional(),
+    fit: z.enum(["cover", "contain"]).optional(),
+  }),
+  z.strictObject({
+    ...base, type: z.literal("top5"),
+    title: z.string(),
+    entries: z.array(z.strictObject({
+      label: z.string(), media: z.string().optional(), alt: z.string().optional(), hasSound: z.boolean().optional(),
+    })).length(5),
+  }),
+  z.strictObject({
+    ...base, type: z.literal("vs"),
+    title: z.string(), left: side, right: side, caption: z.string().optional(),
+  }).refine((v) => v.left.value + v.right.value > 0, {
+    path: ["left", "value"], message: "at least one side must be above 0",
   }),
   z.strictObject({
     ...base, type: z.literal("guess"),
@@ -42,7 +68,6 @@ const slideSchema = z.discriminatedUnion("type", [
 const storySchema = z.strictObject({
   title: z.string(),
   year: z.number().int(),
-  music: z.strictObject({ src: z.string() }).optional(),
   slides: z.array(slideSchema).min(1),
 });
 
@@ -77,15 +102,18 @@ export function parseStory(raw: unknown): Story {
 }
 
 const HEADING_FIELDS = ["title", "kicker", "question", "prompt"];
-const CAPTION_FIELDS = ["subtitle", "caption", "closeText", "farText", "doneText"];
+const CAPTION_FIELDS = ["subtitle", "caption", "text", "closeText", "farText", "doneText"];
 
 /** Text too long to read from the back of the room. Warnings only, never a failure. */
 export function lengthWarnings(story: Story): string[] {
-  return story.slides.flatMap((slide) =>
-    Object.entries(slide).flatMap(([field, value]) => {
-      const limit = HEADING_FIELDS.includes(field) ? 50 : CAPTION_FIELDS.includes(field) ? 60 : null;
+  return story.slides.flatMap((slide) => {
+    const labels = slide.type === "top5" ? slide.entries : slide.type === "vs" ? [slide.left, slide.right] : [];
+    const texts: [string, unknown][] = [...Object.entries(slide), ...labels.map((l): [string, string] => ["label", l.label])];
+    return texts.flatMap(([field, value]) => {
+      const limit =
+        HEADING_FIELDS.includes(field) ? 50 : CAPTION_FIELDS.includes(field) ? 60 : field === "label" ? 30 : null;
       if (limit === null || typeof value !== "string" || value.length <= limit) return [];
       return [`Slide "${slide.id}": ${field} is ${value.length} characters, aim for ${limit} or fewer`];
-    }),
-  );
+    });
+  });
 }

@@ -111,6 +111,19 @@ There are no slide timers. This removes `durationMs`, timed auto-advance and the
 - **M2:** add: each game can be bet on before anything is given away.
 - M3, M4 and the order of cuts are unchanged. If the race is cut to a static top 5, it still waits for a tap to reveal.
 
+## Changes from the slide plan (29 December)
+
+Radislav's own slide plan sets the order and types of the 24 slides. It overrides the sections above where they differ.
+
+- **New types:** `basic` (text, with an optional photo or video), `video` (fullscreen, with optional text), `top5` and `vs`.
+- `video` slides move on by themselves when the video ends. They are the only slides that do.
+- `top5` shows the five names in alphabetical order to bet on, then one place per press from five to one, then the full list.
+- `vs` starts as an even pie with hidden numbers. A press starts both counts; the loser leads first and the winner overtakes late.
+- The intro loops until someone presses anywhere on it.
+- Music belongs to slides instead of the whole story. The same song on neighbouring slides plays without a break.
+- `guess`, `break`, `scratch`, `race` and `summary` are not used, so they are not built.
+- Every transition is the quick fade for now.
+
 ## Left to the builder
 
 Component structure, animation curves, how race lead changes are scripted, and placeholder media, all within `PLAN.md`.

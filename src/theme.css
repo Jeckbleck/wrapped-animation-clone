@@ -1,7 +1,7 @@
-[data-theme="lime"]   { --bg: #d8f03c; --ink: #1c2404; --ribbon: #ff6a4d; }
-[data-theme="coral"]  { --bg: #ff6a4d; --ink: #2b0a04; --ribbon: #ffd23f; }
-[data-theme="violet"] { --bg: #4a2ad0; --ink: #f6f0ff; --ribbon: #a3158f; }
-[data-theme="ink"]    { --bg: #14131c; --ink: #f8f3e6; --ribbon: #6d4bff; }
+[data-theme="lime"]   { --bg: #d8f03c; --ink: #1c2404; --ribbon: #ff6a4d; --left: #e23a1b; --right: #4a2ad0; }
+[data-theme="coral"]  { --bg: #ff6a4d; --ink: #2b0a04; --ribbon: #ffd23f; --left: #4a2ad0; --right: #fff3df; }
+[data-theme="violet"] { --bg: #4a2ad0; --ink: #f6f0ff; --ribbon: #a3158f; --left: #ff7a5c; --right: #d8f03c; }
+[data-theme="ink"]    { --bg: #14131c; --ink: #f8f3e6; --ribbon: #6d4bff; --left: #ff6a4d; --right: #d8f03c; }
 
 * { box-sizing: border-box; margin: 0; }
 
@@ -52,17 +52,22 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .intro .ribbon { position: absolute; }
 .intro .heading { font-size: 27cqw; line-height: 0.84; }
 
-.button {
-  align-self: flex-start;
-  border: 0;
-  padding: 3.5cqw 9cqw;
-  border-radius: 99cqw;
-  background: var(--ink);
-  color: var(--bg);
-  font: 800 8cqw / 1 "Sofia Semi", sans-serif;
-  cursor: pointer;
+.intro .heading { display: flex; flex-wrap: wrap; column-gap: 0.22em; }
+.intro-word { display: inline-block; white-space: nowrap; }
+.intro-word span { display: inline-block; animation: hop 2.4s calc(var(--i) * 70ms) infinite; }
+@keyframes hop {
+  0%, 30%, 100% { transform: none; }
+  10% { transform: translateY(-0.16em) rotate(-4deg); }
+  20% { transform: translateY(0.03em) scaleY(0.94); }
 }
-.button:focus-visible { outline: 0.8cqw solid var(--ribbon); outline-offset: 0.8cqw; }
+.intro-ribbons path { stroke-dasharray: 0.62 0.38; animation: run calc(7s + var(--i) * 2s) linear infinite; }
+@keyframes run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.intro-start { font: 800 8cqw / 1 "Sofia Semi", sans-serif; animation: breathe 1.6s ease-in-out infinite alternate; }
+@keyframes breathe { from { opacity: 0.55; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro * { animation: none !important; }
+}
 
 .stat { padding: 13cqw 8cqw 12cqw; display: grid; grid-template-rows: auto 1fr minmax(20cqh, auto); }
 .stat > * { position: relative; }
@@ -73,18 +78,55 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .stat-end { align-self: end; }
 .stat-end img { display: block; max-width: 100%; max-height: 26cqh; margin-bottom: 4cqw; border-radius: 3cqw; }
 
-.memory { background: #000; color: #fff; }
-.memory-blur { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(4cqw) brightness(0.55); }
-.memory-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.memory-caption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 26cqw 8cqw 9cqw;
-  background: linear-gradient(transparent, #000c 55%);
-  font: 900 11cqw / 0.95 "Sofia Extra", sans-serif;
-  text-wrap: balance;
+/* Anything with a photo or video filling the slide. */
+.over-photo { background: #000; color: #fff; }
+.over-photo::after { content: ""; position: absolute; inset: 0 0 auto; height: 14cqw; background: linear-gradient(#0007, transparent); }
+.media-blur { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(4cqw) brightness(0.55); }
+.media-whole, .media-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.media-cover { object-fit: cover; }
+.photo-caption, .place-text { position: absolute; inset: auto 0 0; padding: 26cqw 8cqw 9cqw; }
+.over-photo .photo-caption, .over-photo .place-text { background: linear-gradient(transparent, #000c 55%); }
+.photo-caption { font: 900 11cqw / 0.95 "Sofia Extra", sans-serif; text-wrap: balance; }
+
+.basic { display: flex; flex-direction: column; justify-content: center; gap: 5cqw; padding: 13cqw 8cqw 12cqw; }
+.basic > * { position: relative; }
+.basic .ribbon { position: absolute; }
+.basic .heading { font-size: 20cqw; line-height: 0.88; }
+.basic.with-media { justify-content: flex-end; }
+.basic.with-media .heading { font-size: 14cqw; line-height: 0.92; }
+.basic-media { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+
+.top5 { display: flex; flex-direction: column; gap: 5cqw; padding: 13cqw 8cqw 7cqw; }
+.top5 > * { position: relative; }
+.top5 .ribbon { position: absolute; }
+.top5-list { flex: 1; list-style: none; padding: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+.top5-list li { display: grid; grid-template-columns: 15cqw 1fr; align-items: center; font: 900 10cqw / 0.92 "Sofia Extra", sans-serif; }
+.top5-list b { font-size: 17cqw; font-weight: 1000; line-height: 0.8; }
+.top5-list li.first { font-size: 12cqw; }
+.top5-list li.first b { font-size: 25cqw; }
+.top5-list span { min-width: 0; overflow-wrap: break-word; }
+
+.place-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4cqw; }
+.place-text b { font: 1000 60cqw / 0.72 "Sofia Extra", sans-serif; transform-origin: left bottom; }
+.over-photo .place-text b { font-size: 38cqw; }
+
+.vs { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 5cqw; padding: 13cqw 8cqw 12cqw; }
+.vs-pie {
+  --turn: calc(var(--share) * 360deg);
+  align-self: center;
+  justify-self: center;
+  height: min(100%, 70cqw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* The left side's slice stays centred on the left as it grows and shrinks. */
+  background: conic-gradient(from calc(270deg - var(--turn) / 2), var(--left) var(--turn), var(--right) 0);
 }
-.memory::after { content: ""; position: absolute; inset: 0 0 auto; height: 14cqw; background: linear-gradient(#0007, transparent); }
+.vs-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6cqw; }
+.vs-side { min-width: 0; border-top: 3cqw solid var(--left); padding-top: 4cqw; transition: opacity 0.4s; }
+.vs-right { border-color: var(--right); text-align: right; }
+.vs-side.lost { opacity: 0.6; }
+.vs-count { font: 1000 calc(var(--size) * 1cqw) / 0.85 "Sofia Extra", sans-serif; font-variant-numeric: tabular-nums; }
+.vs-side .caption { margin-top: 2cqw; }
 
 .unbuilt { display: grid; place-items: center; }
 

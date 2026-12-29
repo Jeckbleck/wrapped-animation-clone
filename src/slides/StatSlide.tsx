@@ -3,6 +3,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { mediaUrl } from "../content/media.ts";
 import type { SlideOf } from "../content/schema.ts";
 import type { Phase } from "../engine/state.ts";
+import { decimalsOf, formatNumber } from "./number.ts";
 import { Ribbon } from "./Ribbon.tsx";
 
 const COUNT_SECONDS = 1.8;
@@ -14,9 +15,7 @@ export function StatSlide({ slide, index, phase, onFinish }: Props) {
   const finish = useRef(onFinish);
   finish.current = onFinish;
 
-  const decimals = String(slide.value).split(".")[1]?.length ?? 0;
-  const format = (value: number) =>
-    value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const format = (value: number) => formatNumber(value, decimalsOf(slide.value));
   const final = format(slide.value);
 
   useEffect(() => {

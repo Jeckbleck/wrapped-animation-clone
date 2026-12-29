@@ -1,21 +1,30 @@
+import type { CSSProperties } from "react";
 import type { SlideOf } from "../content/schema.ts";
-import { Ribbon } from "./Ribbon.tsx";
+import { PATHS } from "./Ribbon.tsx";
 
-export function IntroSlide({ slide, onStart }: { slide: SlideOf<"intro">; onStart: () => void }) {
+const COLOURS = ["#6d4bff", "#d8432a", "#a3158f"];
+
+/** Loops until someone presses anywhere on it. */
+export function IntroSlide({ slide }: { slide: SlideOf<"intro"> }) {
+  let letter = 0;
   return (
     <div className="slide intro">
-      <Ribbon index={0} />
-      <h1 className="heading">{slide.title}</h1>
+      <svg className="ribbon intro-ribbons" viewBox="0 0 90 160" aria-hidden>
+        {PATHS.map((path, i) => (
+          <path key={path} d={path} pathLength={1} style={{ stroke: COLOURS[i], "--i": i } as CSSProperties} />
+        ))}
+      </svg>
+      <h1 className="heading" aria-label={slide.title}>
+        {slide.title.split(" ").map((word, w) => (
+          <span key={w} className="intro-word" aria-hidden>
+            {[...word].map((character, c) => (
+              <span key={c} style={{ "--i": letter++ } as CSSProperties}>{character}</span>
+            ))}
+          </span>
+        ))}
+      </h1>
       <p className="caption">{slide.subtitle}</p>
-      <button
-        className="button"
-        onClick={(event) => {
-          event.stopPropagation(); // The stage would count the same click again.
-          onStart();
-        }}
-      >
-        {slide.startLabel}
-      </button>
+      <p className="intro-start">{slide.startLabel}</p>
     </div>
   );
 }

@@ -12,6 +12,8 @@ export type Phase = "setup" | "revealing" | "done";
 export type EngineState = {
   index: number;
   phase: Phase;
+  /** Places shown so far on a top 5. 0 everywhere else. */
+  step: number;
   /** Goes up every time a slide is entered, so returning to one starts it fresh. */
   visit: number;
   /** When the slide last changed step. "next" is ignored for GUARD_MS after it. */
@@ -25,18 +27,22 @@ export type EngineEvent = {
     | "skip" // leaves the slide whatever its phase
     | "reveal" // a game starts its own reveal
     | "finish" // a reveal animation ended
+    | "ended" // a fullscreen video played to its end
     | "restart";
   now: number;
 };
 
 export const GUARD_MS = 400;
 
-const TAP_TO_REVEAL: SlideKind[] = ["stat", "race"];
+/** Number five up to number one, then the full list. */
+export const TOP5_STEPS = 6;
+
+const TAP_TO_REVEAL: SlideKind[] = ["stat", "race", "vs", "top5"];
 export const GAMES: SlideKind[] = ["guess", "break", "scratch"];
 
 const enter = (slides: SlideKind[], index: number, visit: number, now: number): EngineState => {
   const waits = TAP_TO_REVEAL.includes(slides[index]) || GAMES.includes(slides[index]);
-  return { index, phase: waits ? "setup" : "done", visit, changedAt: now };
+  return { index, phase: waits ? "setup" : "done", step: 0, visit, changedAt: now };
 };
 
 export const initialState = (slides: SlideKind[]) => enter(slides, 0, 0, -Infinity);
@@ -51,6 +57,10 @@ export function reducer(state: EngineState, event: EngineEvent, slides: SlideKin
       if (now - state.changedAt < GUARD_MS) return state;
       if (state.phase === "done") return forward();
       if (GAMES.includes(slides[state.index])) return state;
+      if (slides[state.index] === "top5") {
+        const step = state.step + 1;
+        return { ...state, step, phase: step < TOP5_STEPS ? "revealing" : "done", changedAt: now };
+      }
       return { ...state, phase: state.phase === "setup" ? "revealing" : "done", changedAt: now };
     case "back":
       return state.index > 0 ? enter(slides, state.index - 1, visit, now) : state;
@@ -60,6 +70,8 @@ export function reducer(state: EngineState, event: EngineEvent, slides: SlideKin
       return state.phase === "setup" ? { ...state, phase: "revealing", changedAt: now } : state;
     case "finish":
       return state.phase === "revealing" ? { ...state, phase: "done", changedAt: now } : state;
+    case "ended":
+      return slides[state.index] === "video" ? forward() : state;
     case "restart":
       return enter(slides, 0, visit, now);
   }

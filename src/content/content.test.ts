@@ -32,6 +32,14 @@ describe("parseStory", () => {
     };
     expect(() => parseStory(story(guess))).toThrow(/answer/);
   });
+  it("requires exactly five top 5 entries", () => {
+    const top = { id: "t", type: "top5", theme: "ink", title: "t", entries: [{ label: "a" }] };
+    expect(() => parseStory(story(top))).toThrow(/entries/);
+  });
+  it("rejects a vs slide with nothing to compare", () => {
+    const vs = { id: "v", type: "vs", theme: "ink", title: "t", left: { label: "a", value: 0 }, right: { label: "b", value: 0 } };
+    expect(() => parseStory(story(vs))).toThrow(/"v".*above 0/);
+  });
   it("requires exactly five race entries", () => {
     const race = { id: "r", type: "race", theme: "ink", title: "t", entries: [{ label: "a", value: 1 }] };
     expect(() => parseStory(story(race))).toThrow(/entries/);
@@ -45,6 +53,11 @@ describe("lengthWarnings", () => {
     const over = parseStory(story({ ...stat, kicker: "x".repeat(51), caption: "x".repeat(61) }));
     expect(lengthWarnings(over)).toHaveLength(2);
     expect(lengthWarnings(over)[0]).toMatch(/late.*kicker.*51/);
+  });
+  it("checks the names in a top 5", () => {
+    const entries = Array.from({ length: 5 }, (_, i) => ({ label: "x".repeat(i ? 30 : 31) }));
+    const s = parseStory(story({ id: "top", type: "top5", theme: "ink", title: "t", entries }));
+    expect(lengthWarnings(s)).toEqual([expect.stringMatching(/top.*31/)]);
   });
 });
 
@@ -63,11 +76,22 @@ describe("media names", () => {
     expect(posterUrl("a.MOV")).toBe("/media/a.mov.poster.webp");
   });
   it("lists every file a story uses, with the slide it belongs to", () => {
-    const s = parseStory({ ...story({ ...stat, image: "a.png" }, photo), music: { src: "s.mp3" } });
+    const entries = ["a.jpg", "b.mov", undefined, undefined, undefined].map((media) => ({ label: "x", media }));
+    const s = parseStory(story(
+      { ...stat, image: "a.png", music: "s.mp3" },
+      photo,
+      { id: "text", type: "basic", theme: "ink", title: "t", media: "c.MP4" },
+      { id: "clip", type: "video", theme: "ink", src: "d.mov", alt: "d" },
+      { id: "top", type: "top5", theme: "ink", title: "t", entries },
+    ));
     expect(mediaRefs(s)).toEqual([
-      { where: "music", src: "s.mp3", kind: "audio" },
+      { where: 'slide "late"', src: "s.mp3", kind: "audio" },
       { where: 'slide "late"', src: "a.png", kind: "image" },
       { where: 'slide "beach"', src: "IMG_2041.HEIC", kind: "image" },
+      { where: 'slide "text"', src: "c.MP4", kind: "video" },
+      { where: 'slide "clip"', src: "d.mov", kind: "video" },
+      { where: 'slide "top"', src: "a.jpg", kind: "image" },
+      { where: 'slide "top"', src: "b.mov", kind: "video" },
     ]);
   });
 });

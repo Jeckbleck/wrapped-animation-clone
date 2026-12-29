@@ -33,10 +33,17 @@ export const posterUrl = (original: string) => `/media/${encodeURIComponent(post
 
 export function mediaRefs(story: Story): MediaRef[] {
   const refs: MediaRef[] = [];
-  if (story.music) refs.push({ where: "music", src: story.music.src, kind: "audio" });
   for (const slide of story.slides) {
     const where = `slide "${slide.id}"`;
-    if (slide.type === "memory") refs.push({ where, src: slide.src, kind: slide.kind });
+    /** Photo or video, whichever the file is. */
+    const either = (src?: string) => {
+      if (src) refs.push({ where, src, kind: mediaKind(src) === "video" ? "video" : "image" });
+    };
+    if (slide.music) refs.push({ where, src: slide.music, kind: "audio" });
+    if (slide.type === "basic") either(slide.media);
+    else if (slide.type === "video") refs.push({ where, src: slide.src, kind: "video" });
+    else if (slide.type === "top5") slide.entries.forEach((entry) => either(entry.media));
+    else if (slide.type === "memory") refs.push({ where, src: slide.src, kind: slide.kind });
     else if ("image" in slide && slide.image) refs.push({ where, src: slide.image, kind: "image" });
   }
   return refs;

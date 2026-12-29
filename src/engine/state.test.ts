@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { GUARD_MS, initialState, reducer, type EngineState, type SlideKind } from "./state.ts";
+import { GUARD_MS, TOP5_STEPS, initialState, reducer, type EngineState, type SlideKind } from "./state.ts";
 
 const run = (slides: SlideKind[]) => {
   let now = 0;
   let state: EngineState = initialState(slides);
-  const send = (type: "next" | "back" | "skip" | "reveal" | "finish" | "restart", wait = GUARD_MS) => {
+  const send = (type: "next" | "back" | "skip" | "reveal" | "finish" | "ended" | "restart", wait = GUARD_MS) => {
     now += wait;
     state = reducer(state, { type, now }, slides);
     return [state.index, state.phase];
   };
-  return { send, at: () => [state.index, state.phase] };
+  return { send, at: () => [state.index, state.phase], step: () => state.step };
 };
 
 describe("tap-to-reveal slides", () => {
@@ -31,6 +31,47 @@ describe("tap-to-reveal slides", () => {
     s.send("finish", 1500);
     expect(s.send("next", 50)).toEqual([0, "done"]);
     expect(s.send("next")).toEqual([1, "done"]);
+  });
+});
+
+describe("top 5", () => {
+  it("shows one more place per press, then the full list, then moves on", () => {
+    const s = run(["top5", "basic"]);
+    expect(s.at()).toEqual([0, "setup"]);
+    for (let step = 1; step < TOP5_STEPS; step++) {
+      expect(s.send("next")).toEqual([0, "revealing"]);
+      expect(s.step()).toBe(step);
+    }
+    expect(s.send("next")).toEqual([0, "done"]);
+    expect(s.step()).toBe(TOP5_STEPS);
+    expect(s.send("next")).toEqual([1, "done"]);
+    expect(s.step()).toBe(0);
+  });
+  it("ignores a double click between places", () => {
+    const s = run(["top5"]);
+    s.send("next");
+    s.send("next", 100);
+    expect(s.step()).toBe(1);
+  });
+  it("starts over after leaving and coming back", () => {
+    const s = run(["top5", "basic"]);
+    s.send("next"); s.send("next"); s.send("skip"); s.send("back");
+    expect(s.at()).toEqual([0, "setup"]);
+    expect(s.step()).toBe(0);
+  });
+});
+
+describe("fullscreen video", () => {
+  it("moves on when the video ends, and a press at that moment does not skip a slide", () => {
+    const s = run(["video", "basic", "basic"]);
+    expect(s.send("ended", 9000)).toEqual([1, "done"]);
+    expect(s.send("next", 50)).toEqual([1, "done"]);
+  });
+  it("stays on the last slide when its video ends", () => {
+    expect(run(["video"]).send("ended")).toEqual([0, "done"]);
+  });
+  it("ignores an ended event on any other slide", () => {
+    expect(run(["basic", "basic"]).send("ended")).toEqual([0, "done"]);
   });
 });
 

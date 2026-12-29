@@ -1,0 +1,79 @@
+import { animate, motion } from "motion/react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import type { SlideOf } from "../content/schema.ts";
+import type { Phase } from "../engine/state.ts";
+import { decimalsOf, formatNumber } from "./number.ts";
+import { vsAt } from "./vs.ts";
+
+const COUNT_SECONDS = 5;
+
+type Props = { slide: SlideOf<"vs">; phase: Phase; onFinish: () => void };
+
+export function VsSlide({ slide, phase, onFinish }: Props) {
+  const { left, right } = slide;
+  const pie = useRef<HTMLDivElement>(null);
+  const counts = { left: useRef<HTMLDivElement>(null), right: useRef<HTMLDivElement>(null) };
+  const finish = useRef(onFinish);
+  finish.current = onFinish;
+
+  const decimals = Math.max(decimalsOf(left.value), decimalsOf(right.value));
+  const format = (value: number) => formatNumber(value, decimals);
+
+  useEffect(() => {
+    // Held here, because stopping early sends one last value after the final numbers are on screen.
+    const elements = [pie.current, counts.left.current, counts.right.current] as const;
+    const [chart, leftCount, rightCount] = elements;
+    if (phase !== "revealing" || !chart || !leftCount || !rightCount) return;
+    const count = animate(0, 1, {
+      duration: COUNT_SECONDS,
+      ease: "linear",
+      onUpdate: (t) => {
+        const now = vsAt(left.value, right.value, t);
+        chart.style.setProperty("--share", String(now.share));
+        leftCount.textContent = format(now.left);
+        rightCount.textContent = format(now.right);
+      },
+      onComplete: () => finish.current(),
+    });
+    return () => count.stop();
+  }, [phase]);
+
+  const share = vsAt(left.value, right.value, phase === "done" ? 1 : 0).share;
+  // Sized for the longest final number, so nothing jumps while counting.
+  const size = Math.min(26, 90 / Math.max(format(left.value).length, format(right.value).length));
+
+  const side = (name: "left" | "right") => {
+    const { label, value } = slide[name];
+    const lost = phase === "done" && value < Math.max(left.value, right.value);
+    return (
+      <div className={`vs-side vs-${name}${lost ? " lost" : ""}`}>
+        <div key={phase} ref={counts[name]} className="vs-count" style={{ "--size": size } as CSSProperties}>
+          {phase === "setup" ? "?" : phase === "done" ? format(value) : format(0)}
+        </div>
+        <p className="caption">{label}</p>
+      </div>
+    );
+  };
+
+  return (
+    <div className="slide vs">
+      <h2 className="heading">{slide.title}</h2>
+      <div key={phase} ref={pie} className="vs-pie" style={{ "--share": share } as CSSProperties} />
+      <div className="vs-sides">
+        {side("left")}
+        {side("right")}
+      </div>
+      {slide.caption && (
+        // Always there, so its space is kept and the pie does not jump when it appears.
+        <motion.p
+          className="caption"
+          style={{ visibility: phase === "done" ? "visible" : "hidden" }}
+          initial={false}
+          animate={phase === "done" ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+        >
+          {slide.caption}
+        </motion.p>
+      )}
+    </div>
+  );
+}
