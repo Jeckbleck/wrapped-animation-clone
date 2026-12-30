@@ -1,8 +1,6 @@
 import { animate } from "motion";
 
 const FADE_SECONDS = 0.8;
-/** How loud music stays under a video with its own sound. */
-export const DUCKED = 0.15;
 
 type Track = { audio: HTMLAudioElement; fade?: { stop: () => void } };
 

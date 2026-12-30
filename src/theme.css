@@ -173,7 +173,7 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
   inset: 0;
   margin: auto;
   translate: calc(var(--left) * 1cqw) calc(var(--top) * 1cqh);
-  height: min(82cqh, 76.5cqw / var(--ratio));
+  height: min(82cqh, 76.5cqw * var(--grow) / var(--ratio));
   aspect-ratio: var(--ratio);
 }
 .swipeable.on-top { cursor: grab; }
@@ -208,6 +208,14 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .cards-count { height: 19cqw; display: flex; align-items: center; justify-content: center; }
 .cards-count b { font: italic 1000 21cqw / 0.72 "Sofia Extra", sans-serif; }
 
+/* Two sides, front and back, turning as one. */
+.pack-spin, .pack-face, .pack-back { position: absolute; inset: 0; }
+.pack-spin { transform-style: preserve-3d; }
+.pack-face, .pack-back { backface-visibility: hidden; }
+.pack-back { transform: rotateY(180deg); }
+/* Flat again from here on, so dragging the cards is not slowed down. */
+.pack-spin.landed { transform-style: flat; }
+.landed .pack-face { backface-visibility: visible; }
 .pack-deck { position: absolute; inset: 0; will-change: transform; }
 .pack {
   position: absolute;

@@ -1,5 +1,7 @@
 import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useSound } from "../audio/useSound.ts";
+import { CARD_FLIP, PAPER_TEAR } from "../audio/volumes.ts";
 import { mediaUrl } from "../content/media.ts";
 import type { SlideOf } from "../content/schema.ts";
 import { CARDS_STEPS } from "../engine/state.ts";
@@ -17,6 +19,9 @@ const colour = (rank: number) => ({ "--card": COLOURS[(rank - 1) % COLOURS.lengt
 
 /** A sealed pack opens to a neat deck, last place on top. Slide each card away, then see everyone ranked. */
 export function CardsSlide({ slide, step, onNext }: Props) {
+  // The first step opens the pack. Every one after it slides a card away.
+  useSound(slide.cardSound, step - 1, CARD_FLIP);
+  useSound(slide.tearSound, Math.min(step, 1), PAPER_TEAR);
   if (step === CARDS_STEPS) return <Ranking slide={slide} />;
   const open = step > 0;
   // Above every card while the pack is sealed, so none can be dragged yet.

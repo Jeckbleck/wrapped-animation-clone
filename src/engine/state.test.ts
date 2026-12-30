@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GRID_MS, GUARD_MS, PACK_MS, TOP5_STEPS, initialState, kindOf, reducer, type EngineState, type Phase, type SlideKind } from "./state.ts";
+import { GRID_MS, GRID_OPEN_MS, GUARD_MS, PACK_IN_MS, PACK_MS, TOP5_STEPS, initialState, kindOf, reducer, type EngineState, type Phase, type SlideKind } from "./state.ts";
 
 const run = (slides: SlideKind[]) => {
   let now = 0;
@@ -102,6 +102,18 @@ describe("wordle", () => {
 });
 
 describe("grid of pictures", () => {
+  it("ignores presses while the grid is still growing out of nothing", () => {
+    const s = run(["basic", "grid"]);
+    s.send("next");
+    expect(s.send("next", GRID_OPEN_MS - 1)).toEqual([1, "setup"]);
+    expect(s.send("next", 1)).toEqual([1, "revealing"]);
+  });
+  it("ignores presses while the card pack is still spinning in", () => {
+    const s = run(["basic", "cards"]);
+    s.send("next");
+    expect(s.send("next", PACK_IN_MS - 1)).toEqual([1, "setup"]);
+    expect(s.send("next", 1)).toEqual([1, "revealing"]);
+  });
   it("finds five moments, ignoring presses while the camera is on its way, then moves on", () => {
     const s = run(["grid", "basic"]);
     expect(s.at()).toEqual([0, "setup"]);

@@ -1,5 +1,7 @@
 import { motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useSound } from "../audio/useSound.ts";
+import { CARD_FLIP } from "../audio/volumes.ts";
 import { mediaKind, mediaUrl, posterUrl } from "../content/media.ts";
 import type { SlideOf } from "../content/schema.ts";
 import { STACK_STEPS } from "../engine/state.ts";
@@ -14,6 +16,8 @@ type Props = { slide: SlideOf<"top5">; index: number; step: number; onNext: () =
 /** By rank, first place first. */
 const TILT = [-3, 6, -8, 4, -6];
 const NUDGE = [[0, 0], [3, -2], [-4, 2], [4, 3], [-2, -3]];
+/** Landscape photos and videos are this much larger, because their width leaves them looking small. */
+const LANDSCAPE = 1.3;
 const PILE_TILT = [-3, 5, -6, 7, -5];
 
 /** Shape of the photo or video, needed to size a card around it without cropping. */
@@ -38,6 +42,7 @@ export function StackSlide({ slide, index, step, onNext, onEnded }: Props) {
   const area = useRef<HTMLDivElement>(null);
   const finished = step === STACK_STEPS;
   const topRank = STACK_STEPS - step;
+  useSound(slide.cardSound, step, CARD_FLIP);
   // Hooks need a fixed number of calls, and the schema guarantees five entries.
   const [a, b, c, d, e] = slide.entries;
   const ratios = [useRatio(a), useRatio(b), useRatio(c), useRatio(d), useRatio(e)];
@@ -80,13 +85,14 @@ type CardProps = { entry: Entry; rank: number; ratio: number; topRank: number; o
 
 function Card({ entry, rank, ratio, topRank, onNext, onEnded }: CardProps) {
   const [left, top] = NUDGE[rank - 1];
+  const landscape = ratio > 1;
   return (
     <Swipeable
       rank={rank}
       topRank={topRank}
       tilt={TILT[rank - 1]}
       className="photo-card"
-      style={{ "--ratio": ratio, "--left": left, "--top": top } as CSSProperties}
+      style={{ "--ratio": ratio, "--grow": landscape ? LANDSCAPE : 1, "--left": landscape ? 0 : left, "--top": top } as CSSProperties}
       onNext={onNext}
     >
       <Picture entry={entry} rank={rank} playing={rank === topRank} started={rank >= topRank} onEnded={onEnded} />

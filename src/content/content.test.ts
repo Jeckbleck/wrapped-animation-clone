@@ -56,6 +56,11 @@ describe("parseStory", () => {
     bars.entries[0].value = 3;
     expect(() => parseStory(story(bars))).not.toThrow();
   });
+  it("checks the card sound of a photo stack", () => {
+    const entries = Array.from({ length: 5 }, () => ({ label: "a" }));
+    const s = parseStory(story({ id: "t", type: "top5", layout: "stack", theme: "ink", title: "t", cardSound: "flip.mp3", entries }));
+    expect(mediaRefs(s)).toEqual([{ where: 'slide "t"', src: "flip.mp3", kind: "audio" }]);
+  });
   it("needs three songs in a vote, and a later slide to play until", () => {
     const vote = (playUntil: string, count = 3) => ({
       title: "t", year: 2026, slides: [

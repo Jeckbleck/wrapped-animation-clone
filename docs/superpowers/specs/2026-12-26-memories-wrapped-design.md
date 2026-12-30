@@ -129,7 +129,7 @@ Radislav's own slide plan sets the order and types of the 24 slides. It override
 - The intro loops until someone presses anywhere on it.
 - Music belongs to slides instead of the whole story. The same song on neighbouring slides plays without a break.
 - `guess`, `break`, `scratch`, `race` and `summary` are not used, so they are not built.
-- Every transition is the quick fade for now.
+- Every transition is the quick fade for now, except into slide 15: the screen goes dark and the grid of pictures bursts out of a single point.
 
 ## Left to the builder
 

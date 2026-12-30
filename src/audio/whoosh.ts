@@ -1,4 +1,5 @@
-let context: AudioContext | undefined;
+import { audioContext } from "./context.ts";
+import { WHOOSH } from "./volumes.ts";
 
 export type Movement = { pullBack: number; wander: number; rest: number; zoom: number };
 
@@ -40,7 +41,7 @@ export function scheduleWhoosh(audio: BaseAudioContext, { pullBack, wander, rest
   weight.gain.exponentialRampToValueAtTime(0.001, end + 0.25);
 
   const volume = audio.createGain();
-  volume.gain.value = 0.9;
+  volume.gain.value = WHOOSH;
   wind.connect(tone).connect(force).connect(volume);
   thud.connect(weight).connect(volume);
   volume.connect(audio.destination);
@@ -53,8 +54,8 @@ export function scheduleWhoosh(audio: BaseAudioContext, { pullBack, wander, rest
 
 /** Plays it now. Returns a way to cut it short. */
 export function whoosh(movement: Movement): () => void {
-  context ??= new AudioContext();
+  const context = audioContext();
   void context.resume();
   const volume = scheduleWhoosh(context, movement);
-  return () => volume.setTargetAtTime(0, context!.currentTime, 0.04);
+  return () => volume.setTargetAtTime(0, context.currentTime, 0.04);
 }

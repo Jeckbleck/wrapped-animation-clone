@@ -50,10 +50,14 @@ export const WORDLE_STEPS = 5;
 export const GRID_STEPS = 5;
 /** The pack opens, then eight cards are slid away. The last one gives way to the ranking. */
 export const CARDS_STEPS = 9;
+/** How long the sealed pack takes to spin in. "next" is ignored until it lands. */
+export const PACK_IN_MS = 1700;
 /** How long the pack takes to open. "next" is ignored until then, so no card is lost to a second press. */
 export const PACK_MS = 1800;
 /** How long the camera takes to reach a moment and zoom in. "next" is ignored until then, so none is missed. */
 export const GRID_MS = 2500;
+/** How long the grid takes to grow out of nothing. "next" is ignored until it fills the screen. */
+export const GRID_OPEN_MS = 1500;
 const STEPS: Partial<Record<SlideKind, number>> = { top5: TOP5_STEPS, stack: STACK_STEPS, wordle: WORDLE_STEPS, grid: GRID_STEPS, cards: CARDS_STEPS };
 
 /** When the video of one entry ends, the next entry follows. The last one waits for the presenter. */
@@ -66,8 +70,9 @@ export const GAMES: SlideKind[] = ["guess", "break", "scratch", "vote"];
 const REVEALS_ITSELF: SlideKind[] = ["bars"];
 
 const guard = (kind: SlideKind, step: number) => {
+  if (kind === "cards" && step === 0) return PACK_IN_MS;
   if (kind === "cards" && step === 1) return PACK_MS;
-  if (kind === "grid" && step > 0) return GRID_MS;
+  if (kind === "grid") return step > 0 ? GRID_MS : GRID_OPEN_MS;
   return GUARD_MS;
 };
 

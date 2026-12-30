@@ -33,7 +33,7 @@ const slideSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({
     ...base, type: z.literal("top5"),
-    title: z.string().optional(), layout: z.enum(["stack", "wordle", "grid"]).optional(),
+    title: z.string().optional(), layout: z.enum(["stack", "wordle", "grid"]).optional(), cardSound: z.string().optional(),
     entries: z.array(z.strictObject({
       label: z.string(), media: z.string().optional(), alt: z.string().optional(), hasSound: z.boolean().optional(),
     })).length(5),
@@ -42,6 +42,7 @@ const slideSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({
     ...base, type: z.literal("cards"),
+    cardSound: z.string().optional(), tearSound: z.string().optional(),
     title: z.string(), brand: z.string(), packLabel: z.string().optional(), hint: z.string().optional(),
     entries: z.array(z.strictObject({
       name: z.string(), photo: z.string().optional(), tag: z.string(), number: z.string(),

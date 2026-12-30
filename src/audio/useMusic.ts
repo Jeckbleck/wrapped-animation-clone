@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { DUCKED, MusicPlayer } from "./MusicPlayer.ts";
+import { MusicPlayer } from "./MusicPlayer.ts";
+import { MUSIC, MUSIC_UNDER_VIDEO } from "./volumes.ts";
 
 /** Plays one track, quieter while a video is using its own sound. A held track waits in silence. */
 export function useMusic(url: string | null, held: boolean, ducked: boolean, muted: boolean) {
   const [player] = useState(() => new MusicPlayer());
+  const volume = held ? 0 : ducked ? MUSIC * MUSIC_UNDER_VIDEO : MUSIC;
 
-  useEffect(() => player.play(url, held ? 0 : ducked ? DUCKED : 1), [player, url, held, ducked]);
+  useEffect(() => player.play(url, volume), [player, url, volume]);
   useEffect(() => player.setMuted(muted), [player, muted]);
   useEffect(() => {
     const resume = () => player.resume();

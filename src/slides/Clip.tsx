@@ -1,5 +1,6 @@
 import { useIsPresent } from "motion/react";
 import { useEffect, useRef } from "react";
+import { VIDEO } from "../audio/volumes.ts";
 import { mediaUrl, posterUrl } from "../content/media.ts";
 import { usePlayback } from "../engine/playback.ts";
 
@@ -12,6 +13,11 @@ export function Clip({ src, alt, hasSound = false, className, paused = false, on
   ended.current = onEnded;
   const present = useIsPresent();
   const { muted, onVideoSound } = usePlayback();
+
+  // Before it starts playing, so it never begins too loud.
+  useEffect(() => {
+    ref.current!.volume = VIDEO;
+  }, [VIDEO]);
 
   useEffect(() => {
     const video = ref.current!;
