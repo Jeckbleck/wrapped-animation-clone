@@ -1,13 +1,13 @@
 // Converts everything in media-src/ into browser-ready files in public/media/.
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rename, rm, stat } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import convertHeic from "heic-convert";
 import sharp from "sharp";
-import { mediaKind, outputName, posterName } from "../src/content/media.ts";
-import { OUTPUT, SOURCE, makeFolders, originals } from "./paths.ts";
+import { gridPictures, mediaKind, outputName, posterName, thumbName } from "../src/content/media.ts";
+import { COVERS, OUTPUT, SOURCE, makeFolders, originals } from "./paths.ts";
 
 const run = promisify(execFile);
 
@@ -58,6 +58,11 @@ async function convertPoster(video: string, output: string) {
   await sharp(stdout).webp({ quality: 80 }).toFile(output);
 }
 
+/** For the moving grid, which shows dozens at once. Made from the converted photo or the still of a video. */
+async function convertThumb(input: string, output: string) {
+  await sharp(input).resize({ width: 480, height: 600, fit: "cover" }).webp({ quality: 78 }).toFile(output);
+}
+
 async function convertAudio(input: string, output: string) {
   await run("ffmpeg", ["-v", "error", "-y", "-i", input, "-map", "0:a:0", "-map_metadata", "-1", "-c:a", "aac", "-b:a", "192k", output]);
 }
@@ -88,6 +93,7 @@ makeFolders();
 await mkdir(OUTPUT, { recursive: true });
 
 let failed = 0;
+const ready: string[] = [];
 const seen = new Map<string, string>();
 for (const input of originals()) {
   const file = path.basename(input);
@@ -109,10 +115,16 @@ for (const input of originals()) {
     const job = { image: convertImage, video: convertVideo, audio: convertAudio }[kind];
     let changed = await convert(input, output, job);
     if (kind === "video") changed = (await convert(path.join(OUTPUT, output), posterName(file), convertPoster)) || changed;
+    if (kind !== "audio") {
+      const picture = path.join(OUTPUT, kind === "video" ? posterName(file) : output);
+      changed = (await convert(picture, thumbName(file), convertThumb)) || changed;
+      if (path.dirname(input) !== COVERS) ready.push(file);
+    }
     console.log(`${changed ? "converted " : "up to date"} ${shown}`);
   } catch (error) {
     failed++;
     console.error(`FAILED     ${shown}: ${explain(error)}`);
   }
 }
+await writeFile(path.join(OUTPUT, "grid.json"), JSON.stringify(gridPictures(ready)));
 if (failed) process.exit(1);

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { GUARD_MS, TOP5_STEPS, initialState, kindOf, reducer, type EngineState, type SlideKind } from "./state.ts";
+import { GRID_MS, GUARD_MS, PACK_MS, TOP5_STEPS, initialState, kindOf, reducer, type EngineState, type Phase, type SlideKind } from "./state.ts";
 
 const run = (slides: SlideKind[]) => {
   let now = 0;
   let state: EngineState = initialState(slides);
-  const send = (type: "next" | "back" | "skip" | "reveal" | "finish" | "ended" | "restart", wait = GUARD_MS) => {
+  const send = (type: "next" | "back" | "skip" | "reveal" | "finish" | "ended" | "restart" | "jump", wait = GUARD_MS, to?: number) => {
     now += wait;
-    state = reducer(state, { type, now }, slides);
+    state = reducer(state, { type, now, to }, slides);
     return [state.index, state.phase];
   };
   return { send, at: () => [state.index, state.phase], step: () => state.step };
@@ -61,6 +61,21 @@ describe("top 5", () => {
   });
 });
 
+describe("jumping from the progress bars", () => {
+  it("goes straight to any slide, forwards or back, and starts it fresh", () => {
+    const s = run(["top5", "basic", "cards"]);
+    s.send("next");
+    expect(s.send("jump", 0, 2)).toEqual([2, "setup"]);
+    expect(s.send("jump", 0, 0)).toEqual([0, "setup"]);
+    expect(s.step()).toBe(0);
+  });
+  it("ignores a slide that does not exist", () => {
+    const s = run(["basic"]);
+    expect(s.send("jump", 0, 1)).toEqual([0, "done"]);
+    expect(s.send("jump", 0)).toEqual([0, "done"]);
+  });
+});
+
 describe("photo stack", () => {
   it("slides five photos away one press at a time, then moves on from the pile", () => {
     const s = run(["stack", "basic"]);
@@ -75,16 +90,98 @@ describe("photo stack", () => {
   });
 });
 
+describe("wordle", () => {
+  it("turns over five rows one press at a time, then moves on", () => {
+    const s = run(["wordle", "basic"]);
+    expect(s.at()).toEqual([0, "setup"]);
+    for (let row = 1; row < 5; row++) expect(s.send("next")).toEqual([0, "revealing"]);
+    expect(s.send("next")).toEqual([0, "done"]);
+    expect(s.step()).toBe(5);
+    expect(s.send("next")).toEqual([1, "done"]);
+  });
+});
+
+describe("grid of pictures", () => {
+  it("finds five moments, ignoring presses while the camera is on its way, then moves on", () => {
+    const s = run(["grid", "basic"]);
+    expect(s.at()).toEqual([0, "setup"]);
+    s.send("next");
+    for (let moment = 2; moment <= 5; moment++) {
+      s.send("next", GRID_MS - 1);
+      expect(s.step()).toBe(moment - 1);
+      s.send("next", 1);
+      expect(s.step()).toBe(moment);
+    }
+    expect(s.at()).toEqual([0, "done"]);
+    expect(s.send("next", GRID_MS - 1)).toEqual([0, "done"]);
+    expect(s.send("next", 1)).toEqual([1, "done"]);
+  });
+});
+
+describe("character cards", () => {
+  it("opens the pack, slides eight cards away, shows the ranking, then moves on", () => {
+    const s = run(["cards", "basic"]);
+    expect(s.at()).toEqual([0, "setup"]);
+    expect(s.send("next")).toEqual([0, "revealing"]);
+    for (let gone = 1; gone < 8; gone++) expect(s.send("next", PACK_MS)).toEqual([0, "revealing"]);
+    expect(s.send("next")).toEqual([0, "done"]);
+    expect(s.step()).toBe(9);
+    expect(s.send("next")).toEqual([1, "done"]);
+  });
+  it("keeps the first card in place until the pack has finished opening", () => {
+    const s = run(["cards"]);
+    s.send("next");
+    s.send("next", PACK_MS - 1);
+    expect(s.step()).toBe(1);
+    s.send("next", 1);
+    expect(s.step()).toBe(2);
+    s.send("next", GUARD_MS);
+    expect(s.step()).toBe(3);
+  });
+});
+
 describe("kindOf", () => {
-  it("tells a stacked top 5 from a normal one", () => {
+  it("tells the top 5 layouts apart", () => {
     const entries = Array.from({ length: 5 }, () => ({ label: "a" }));
     const top5 = { id: "t", type: "top5", theme: "ink", title: "t", entries } as const;
     expect(kindOf(top5)).toBe("top5");
     expect(kindOf({ ...top5, layout: "stack" })).toBe("stack");
+    expect(kindOf({ ...top5, layout: "wordle" })).toBe("wordle");
+    expect(kindOf({ ...top5, layout: "grid" })).toBe("grid");
   });
 });
 
 describe("fullscreen video", () => {
+  it("moves a stack or grid to its next entry when a video ends, but never off the slide", () => {
+    for (const kind of ["stack", "grid"] as const) {
+      const slides: SlideKind[] = [kind, "basic"];
+      let s = { ...initialState(slides), step: kind === "grid" ? 1 : 0, phase: "revealing" as Phase };
+      const ended = (now: number) => (s = reducer(s, { type: "ended", now }, slides) as typeof s);
+      const first = s.step;
+      expect(ended(10_000).step).toBe(first + 1);
+      // Left over from the entry that was just replaced.
+      expect(ended(10_100).step).toBe(first + 1);
+      for (let now = 20_000; now < 100_000; now += 10_000) ended(now);
+      expect([s.index, s.step, s.phase]).toEqual([0, 5, "done"]);
+    }
+  });
+  it("waits for a song to be chosen, then moves on by itself", () => {
+    const s = run(["vote", "basic"]);
+    expect(s.send("next")).toEqual([0, "setup"]);
+    expect(s.send("finish")).toEqual([0, "setup"]);
+    expect(s.send("reveal")).toEqual([0, "revealing"]);
+    expect(s.send("next")).toEqual([0, "revealing"]);
+    expect(s.send("finish")).toEqual([1, "done"]);
+  });
+  it("starts a bars slide by itself, lets a press finish it early, then waits", () => {
+    const s = run(["basic", "bars", "basic"]);
+    expect(s.send("next")).toEqual([1, "revealing"]);
+    expect(s.send("next")).toEqual([1, "done"]);
+    expect(s.send("back")).toEqual([0, "done"]);
+    expect(s.send("next")).toEqual([1, "revealing"]);
+    expect(s.send("finish")).toEqual([1, "done"]);
+    expect(s.send("next")).toEqual([2, "done"]);
+  });
   it("moves on when the video ends, and a press at that moment does not skip a slide", () => {
     const s = run(["video", "basic", "basic"]);
     expect(s.send("ended", 9000)).toEqual([1, "done"]);

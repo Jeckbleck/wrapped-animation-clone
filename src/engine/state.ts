@@ -1,10 +1,10 @@
 import type { Slide } from "../content/schema.ts";
 
-/** A top 5 laid out as a stack of photos takes different steps, so it counts as its own kind. */
-export type SlideKind = Slide["type"] | "stack";
+/** A top 5 with a layout of its own takes different steps, so it counts as its own kind. */
+export type SlideKind = Slide["type"] | "stack" | "wordle" | "grid";
 
 export const kindOf = (slide: Slide): SlideKind =>
-  slide.type === "top5" && slide.layout === "stack" ? "stack" : slide.type;
+  slide.type === "top5" ? (slide.layout ?? "top5") : slide.type;
 
 /**
  * setup:     waiting, nothing given away yet
@@ -16,7 +16,7 @@ export type Phase = "setup" | "revealing" | "done";
 export type EngineState = {
   index: number;
   phase: Phase;
-  /** Places shown so far on a top 5, or photos slid away on a stack. 0 everywhere else. */
+  /** Places shown so far on a top 5, or photos and cards slid away. 0 everywhere else. */
   step: number;
   /** Goes up every time a slide is entered, so returning to one starts it fresh. */
   visit: number;
@@ -31,9 +31,11 @@ export type EngineEvent = {
     | "skip" // leaves the slide whatever its phase
     | "reveal" // a game starts its own reveal
     | "finish" // a reveal animation ended
-    | "ended" // a fullscreen video played to its end
-    | "restart";
+    | "ended" // a video played to its end
+    | "restart"
+    | "jump"; // straight to slide `to`, from the progress bars
   now: number;
+  to?: number;
 };
 
 export const GUARD_MS = 400;
@@ -42,14 +44,37 @@ export const GUARD_MS = 400;
 export const TOP5_STEPS = 6;
 /** Five photos slid away. The last one gives way to the pile and the list. */
 export const STACK_STEPS = 5;
-const STEPS: Partial<Record<SlideKind, number>> = { top5: TOP5_STEPS, stack: STACK_STEPS };
+/** Five rows of tiles, turned over one at a time. */
+export const WORDLE_STEPS = 5;
+/** Five moments, each found by the camera and shown full screen. */
+export const GRID_STEPS = 5;
+/** The pack opens, then eight cards are slid away. The last one gives way to the ranking. */
+export const CARDS_STEPS = 9;
+/** How long the pack takes to open. "next" is ignored until then, so no card is lost to a second press. */
+export const PACK_MS = 1800;
+/** How long the camera takes to reach a moment and zoom in. "next" is ignored until then, so none is missed. */
+export const GRID_MS = 2500;
+const STEPS: Partial<Record<SlideKind, number>> = { top5: TOP5_STEPS, stack: STACK_STEPS, wordle: WORDLE_STEPS, grid: GRID_STEPS, cards: CARDS_STEPS };
 
-const TAP_TO_REVEAL: SlideKind[] = ["stat", "race", "vs", "top5", "stack"];
-export const GAMES: SlideKind[] = ["guess", "break", "scratch"];
+/** When the video of one entry ends, the next entry follows. The last one waits for the presenter. */
+const FOLLOWS_VIDEO: SlideKind[] = ["stack", "grid"];
+
+const TAP_TO_REVEAL: SlideKind[] = ["stat", "race", "vs", "top5", "stack", "wordle", "grid", "cards"];
+export const GAMES: SlideKind[] = ["guess", "break", "scratch", "vote"];
+
+/** Their reveal starts as soon as the slide opens. A press finishes it early. */
+const REVEALS_ITSELF: SlideKind[] = ["bars"];
+
+const guard = (kind: SlideKind, step: number) => {
+  if (kind === "cards" && step === 1) return PACK_MS;
+  if (kind === "grid" && step > 0) return GRID_MS;
+  return GUARD_MS;
+};
 
 const enter = (slides: SlideKind[], index: number, visit: number, now: number): EngineState => {
   const waits = TAP_TO_REVEAL.includes(slides[index]) || GAMES.includes(slides[index]);
-  return { index, phase: waits ? "setup" : "done", step: 0, visit, changedAt: now };
+  const phase = REVEALS_ITSELF.includes(slides[index]) ? "revealing" : waits ? "setup" : "done";
+  return { index, phase, step: 0, visit, changedAt: now };
 };
 
 export const initialState = (slides: SlideKind[]) => enter(slides, 0, 0, -Infinity);
@@ -59,27 +84,36 @@ export function reducer(state: EngineState, event: EngineEvent, slides: SlideKin
   const steps = STEPS[slides[state.index]];
   const visit = state.visit + 1;
   const forward = () => (state.index < slides.length - 1 ? enter(slides, state.index + 1, visit, now) : state);
+  const advance = (last: number): EngineState => {
+    const step = state.step + 1;
+    return { ...state, step, phase: step < last ? "revealing" : "done", changedAt: now };
+  };
 
   switch (event.type) {
-    case "next":
-      if (now - state.changedAt < GUARD_MS) return state;
+    case "next": {
+      if (now - state.changedAt < guard(slides[state.index], state.step)) return state;
       if (state.phase === "done") return forward();
       if (GAMES.includes(slides[state.index])) return state;
-      if (steps) {
-        const step = state.step + 1;
-        return { ...state, step, phase: step < steps ? "revealing" : "done", changedAt: now };
-      }
+      if (steps) return advance(steps);
       return { ...state, phase: state.phase === "setup" ? "revealing" : "done", changedAt: now };
+    }
     case "back":
       return state.index > 0 ? enter(slides, state.index - 1, visit, now) : state;
     case "skip":
       return forward();
+    case "jump":
+      return event.to !== undefined && event.to in slides ? enter(slides, event.to, visit, now) : state;
     case "reveal":
       return state.phase === "setup" ? { ...state, phase: "revealing", changedAt: now } : state;
     case "finish":
+      // The choice is made and shown, so there is nothing left to wait for.
+      if (state.phase === "revealing" && slides[state.index] === "vote") return forward();
       return state.phase === "revealing" ? { ...state, phase: "done", changedAt: now } : state;
     case "ended":
-      return slides[state.index] === "video" ? forward() : state;
+      if (slides[state.index] === "video") return forward();
+      if (!steps || !FOLLOWS_VIDEO.includes(slides[state.index]) || state.phase === "done") return state;
+      if (now - state.changedAt < GUARD_MS) return state;
+      return advance(steps);
     case "restart":
       return enter(slides, 0, visit, now);
   }

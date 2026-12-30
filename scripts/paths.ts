@@ -12,9 +12,11 @@ export const FOLDERS: Record<MediaKind, string> = {
   video: path.join(SOURCE, "videos"),
   audio: path.join(SOURCE, "music"),
 };
+/** Song covers. They stay out of the grid of memories. */
+export const COVERS = path.join(SOURCE, "covers");
 
 export function makeFolders() {
-  for (const folder of Object.values(FOLDERS)) mkdirSync(folder, { recursive: true });
+  for (const folder of [...Object.values(FOLDERS), COVERS]) mkdirSync(folder, { recursive: true });
 }
 
 /** Every original in media-src/, in any folder, as full paths. */

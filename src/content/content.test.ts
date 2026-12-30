@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lengthWarnings, parseStory } from "./schema.ts";
-import { mediaRefs, mediaUrl, outputName, posterUrl } from "./media.ts";
+import { gridPictures, mediaRefs, mediaUrl, outputName, posterUrl } from "./media.ts";
 
 const stat = {
   id: "late", type: "stat", theme: "lime",
@@ -36,6 +36,38 @@ describe("parseStory", () => {
     const top = { id: "t", type: "top5", theme: "ink", title: "t", entries: [{ label: "a" }] };
     expect(() => parseStory(story(top))).toThrow(/entries/);
   });
+  it("needs a top 5 title, except on a grid", () => {
+    const top = { id: "t", type: "top5", theme: "ink", entries: Array.from({ length: 5 }, () => ({ label: "a" })) };
+    expect(() => parseStory(story(top))).toThrow(/title/);
+    expect(parseStory(story({ ...top, layout: "grid" })).slides).toHaveLength(1);
+  });
+  it("requires eight character cards with four fields each", () => {
+    const field = { label: "a", value: "1" };
+    const card = { name: "A", tag: "t", number: "1", fields: [field, field, field, field] };
+    const cards = (entries: unknown[]) => story({ id: "c", type: "cards", theme: "ink", title: "t", brand: "b", entries });
+    const eight = Array.from({ length: 8 }, () => card);
+    expect(parseStory(cards(eight)).slides).toHaveLength(1);
+    expect(() => parseStory(cards(eight.slice(1)))).toThrow(/entries/);
+    expect(() => parseStory(cards([...eight.slice(1), { ...card, fields: [field] }]))).toThrow(/"c".*fields/);
+  });
+  it("rejects a bars slide where nobody has anything", () => {
+    const bars = { id: "b", type: "bars", theme: "ink", title: "t", value: 3, entries: [{ label: "a", value: 0 }, { label: "b", value: 0 }] };
+    expect(() => parseStory(story(bars))).toThrow(/"b".*above 0/);
+    bars.entries[0].value = 3;
+    expect(() => parseStory(story(bars))).not.toThrow();
+  });
+  it("needs three songs in a vote, and a later slide to play until", () => {
+    const vote = (playUntil: string, count = 3) => ({
+      title: "t", year: 2026, slides: [
+        { id: "v", type: "vote", theme: "ink", title: "t", chosenText: "c", playUntil, songs: Array.from({ length: count }, () => ({ title: "s", song: "s.mp3", cover: "c.jpg" })) },
+        { id: "end", type: "basic", theme: "ink", title: "t" },
+      ],
+    });
+    expect(() => parseStory(vote("v"))).toThrow(/"v".*playUntil/);
+    expect(() => parseStory(vote("nowhere"))).toThrow(/"v".*playUntil/);
+    expect(() => parseStory(vote("end", 2))).toThrow(/songs/);
+    expect(mediaRefs(parseStory(vote("end"))).map((ref) => ref.kind)).toEqual(["audio", "image", "audio", "image", "audio", "image"]);
+  });
   it("rejects a vs slide with nothing to compare", () => {
     const vs = { id: "v", type: "vs", theme: "ink", title: "t", left: { label: "a", value: 0 }, right: { label: "b", value: 0 } };
     expect(() => parseStory(story(vs))).toThrow(/"v".*above 0/);
@@ -61,6 +93,16 @@ describe("lengthWarnings", () => {
   });
 });
 
+describe("gridPictures", () => {
+  it("takes every photo and video, and nothing else", () => {
+    expect(gridPictures(["IMG_1.HEIC", "b.MOV", "song.mp3", "notes.txt"])).toEqual(["IMG_1.HEIC", "b.MOV"]);
+  });
+  it("drops placeholders as soon as there is a real picture", () => {
+    expect(gridPictures(["placeholder-video.mp4"])).toEqual(["placeholder-video.mp4"]);
+    expect(gridPictures(["placeholder-video.mp4", "a.jpg"])).toEqual(["a.jpg"]);
+  });
+});
+
 describe("media names", () => {
   it("keeps the original extension so a photo and video never collide", () => {
     expect(outputName("IMG_1.HEIC")).toBe("img_1.heic.webp");
@@ -83,6 +125,9 @@ describe("media names", () => {
       { id: "text", type: "basic", theme: "ink", title: "t", media: "c.MP4" },
       { id: "clip", type: "video", theme: "ink", src: "d.mov", alt: "d" },
       { id: "top", type: "top5", theme: "ink", title: "t", entries },
+      { id: "people", type: "cards", theme: "ink", title: "t", brand: "b", entries: Array.from({ length: 8 }, (_, i) => ({
+        name: "A", tag: "t", number: "1", photo: i ? undefined : "me.heic", fields: Array.from({ length: 4 }, () => ({ label: "a", value: "1" })),
+      })) },
     ));
     expect(mediaRefs(s)).toEqual([
       { where: 'slide "late"', src: "s.mp3", kind: "audio" },
@@ -92,6 +137,7 @@ describe("media names", () => {
       { where: 'slide "clip"', src: "d.mov", kind: "video" },
       { where: 'slide "top"', src: "a.jpg", kind: "image" },
       { where: 'slide "top"', src: "b.mov", kind: "video" },
+      { where: 'slide "people"', src: "me.heic", kind: "image" },
     ]);
   });
 });

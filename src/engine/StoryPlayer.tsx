@@ -1,5 +1,6 @@
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { songFor } from "../audio/songs.ts";
 import { useMusic } from "../audio/useMusic.ts";
 import { mediaUrl } from "../content/media.ts";
 import type { Slide, Story } from "../content/schema.ts";
@@ -21,15 +22,18 @@ export function StoryPlayer({ story }: { story: Story }) {
     initialState,
   );
   const [muted, setMuted] = useState(false);
+  /** The song the room voted for. */
+  const [chosen, setChosen] = useState<string | null>(null);
   const [videoSound, setVideoSound] = useState(false);
   const playback = useMemo(() => ({ muted, onVideoSound: setVideoSound }), [muted]);
   const slide = story.slides[state.index];
   const idle = useIdleCursor();
   usePreload(story, state.index);
-  useMusic(slide.music ? mediaUrl(slide.music) : null, videoSound, muted);
+  const song = songFor(story.slides, state, chosen);
+  useMusic(song.src ? mediaUrl(song.src) : null, song.held, videoSound, muted);
 
   const send = useCallback(
-    (type: EngineEvent["type"]) => dispatch({ type, now: performance.now() }),
+    (type: EngineEvent["type"], to?: number) => dispatch({ type, to, now: performance.now() }),
     [],
   );
 
@@ -85,11 +89,17 @@ export function StoryPlayer({ story }: { story: Story }) {
               transition={{ duration: 0.35, ease: "easeOut" }}
             >
               <PlaybackContext value={playback}>
-                <SlideView slide={slide} index={state.index} phase={state.phase} step={state.step} send={send} />
+                <SlideView slide={slide} index={state.index} phase={state.phase} step={state.step} send={send} onChoose={setChosen} />
               </PlaybackContext>
             </motion.div>
           </AnimatePresence>
-          <ProgressBar count={story.slides.length} index={state.index} done={state.phase === "done"} overMedia={isOverMedia(slide, state.step)} />
+          <ProgressBar
+            count={story.slides.length}
+            index={state.index}
+            done={state.phase === "done"}
+            overMedia={isOverMedia(slide, state.step)}
+            onJump={(to) => send("jump", to)}
+          />
         </div>
       </div>
     </MotionConfig>
@@ -98,8 +108,8 @@ export function StoryPlayer({ story }: { story: Story }) {
 
 /** Whether a photo or video is behind the progress bars. */
 function isOverMedia(slide: Slide, step: number): boolean {
-  if (kindOf(slide) === "stack") return false;
-  if (slide.type === "top5") return step > 0 && step < TOP5_STEPS && !!slide.entries[TOP5_STEPS - step - 1].media;
+  if (kindOf(slide) === "grid") return true;
+  if (kindOf(slide) === "top5" && slide.type === "top5") return step > 0 && step < TOP5_STEPS && !!slide.entries[TOP5_STEPS - step - 1].media;
   return slide.type === "memory" || slide.type === "video";
 }
 

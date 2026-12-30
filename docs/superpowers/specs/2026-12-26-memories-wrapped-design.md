@@ -62,6 +62,7 @@ There are no slide timers. This removes `durationMs`, timed auto-advance and the
 |---|---|
 | Click right two thirds, or Right arrow | Next step |
 | Click left third, or Left arrow | Previous slide |
+| Click a progress bar at the top | Jump to that slide, from its start. Pointing at a bar shows its number |
 | Space | Pause or resume a video |
 | `M`, `F` | Mute, full screen |
 
@@ -116,9 +117,14 @@ There are no slide timers. This removes `durationMs`, timed auto-advance and the
 Radislav's own slide plan sets the order and types of the 24 slides. It overrides the sections above where they differ.
 
 - **New types:** `basic` (text, with an optional photo or video), `video` (fullscreen, with optional text), `top5` and `vs`.
-- `video` slides move on by themselves when the video ends. They are the only slides that do.
+- `video` slides move on by themselves when the video ends. They are the only slides that do. Within a `stack` or `grid`, a video that ends brings up the next entry, but the slide itself waits.
 - `top5` shows the five names in alphabetical order to bet on, then one place per press from five to one, then the full list.
 - `top5` with `"layout": "stack"` (slide 7): photos in a crooked stack, fifth place on top, with the name below. Each is dragged left or right, or pressed away. The last one gives way to all five photos overlapping slightly, sized by rank, above the written list.
+- `top5` with `"layout": "wordle"` (slide 17): words and jokes as rows of letter tiles, empty at first. Each press turns over one row, fifth place first. Grey, yellow and green compare its letters with the winner, which comes last, all green, with a hop. Long jokes wrap between words and the tiles shrink to fit.
+- `top5` with `"layout": "grid"` (slide 15): a camera drifts over an endless grid of pictures that fills the whole screen, without a title. The one in the middle is twice the size, the four around it half as much larger. Each press sends the camera wandering for over a second to the next moment, fifth place first, then it zooms in until the photo or video plays full screen. Presses are ignored until it arrives. The grid shows every photo and video in `media-src/`, videos as stills, from small copies and a list (`grid.json`) that `npm run media` makes. The five moments appear only when found.
+- `cards` (slide 9) replaces three top 5 slides, which makes 23 slides: a sealed foil pack showing the title, which a press or swipe tears open along the top. The foil is our own generated picture. Out comes a neat, gently floating deck of eight character cards, one per person, last place on top, slid away like the photo stack under a big "#8" to "#1". Then everyone's photo in a circle, sized by rank and never overlapping, above the names from 1 to 8.
+- `bars` (slide 12): a total counts up, then one second after the slide opens upright bars race for seven seconds, one per person, in bursts and stalls. The race is made up fresh each time from 150 tries, picking one with several changes of leader and a late winner. Everyone ends on their real value. The leader is lit up. A press finishes it early.
+- `vote` (slide 13): three spinning records in sleeves with cover art. The chosen one moves to the middle, comes out, starts its song and grows until it covers the slide, which opens the next one. The song plays through slide 19 and pauses on slide 15 once the moments start, where a generated whoosh follows the camera.
 - `vs` starts as an even pie with hidden numbers. A press starts both counts; the loser leads first and the winner overtakes late.
 - The intro loops until someone presses anywhere on it.
 - Music belongs to slides instead of the whole story. The same song on neighbouring slides plays without a break.

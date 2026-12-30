@@ -198,32 +198,27 @@
     },
     {
       "id": "slide-14",
-      "type": "top5",
+      "type": "bars",
       "theme": "violet",
-      "title": "Slide 14: top five",
+      "title": "games played",
+      "value": 40,
+      "text": "Who won how many",
       "entries": [
         {
-          "label": "Cherry memory",
-          "media": "placeholder-video.mp4",
-          "alt": "Placeholder"
+          "label": "Apple",
+          "value": 12
         },
         {
-          "label": "Apple memory",
-          "media": "placeholder-portrait.jpg",
-          "alt": "Placeholder"
+          "label": "Banana",
+          "value": 18
         },
         {
-          "label": "Elderberry memory"
+          "label": "Cherry",
+          "value": 7
         },
         {
-          "label": "Banana memory",
-          "media": "placeholder-landscape.jpg",
-          "alt": "Placeholder"
-        },
-        {
-          "label": "Damson memory",
-          "media": "placeholder-portrait.jpg",
-          "alt": "Placeholder"
+          "label": "Damson",
+          "value": 3
         }
       ]
     },

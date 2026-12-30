@@ -1,13 +1,18 @@
 import type { Slide } from "../content/schema.ts";
 import type { EngineEvent, Phase } from "../engine/state.ts";
+import { BarsSlide } from "./BarsSlide.tsx";
 import { BasicSlide } from "./BasicSlide.tsx";
+import { CardsSlide } from "./CardsSlide.tsx";
+import { GridSlide } from "./GridSlide.tsx";
 import { IntroSlide } from "./IntroSlide.tsx";
 import { MemorySlide } from "./MemorySlide.tsx";
 import { StackSlide } from "./StackSlide.tsx";
 import { StatSlide } from "./StatSlide.tsx";
 import { Top5Slide } from "./Top5Slide.tsx";
 import { VideoSlide } from "./VideoSlide.tsx";
+import { VoteSlide } from "./VoteSlide.tsx";
 import { VsSlide } from "./VsSlide.tsx";
+import { WordleSlide } from "./WordleSlide.tsx";
 
 type Props = {
   slide: Slide;
@@ -15,9 +20,10 @@ type Props = {
   phase: Phase;
   step: number;
   send: (type: EngineEvent["type"]) => void;
+  onChoose: (song: string) => void;
 };
 
-export function SlideView({ slide, index, phase, step, send }: Props) {
+export function SlideView({ slide, index, phase, step, send, onChoose }: Props) {
   switch (slide.type) {
     case "intro":
       return <IntroSlide slide={slide} />;
@@ -30,10 +36,24 @@ export function SlideView({ slide, index, phase, step, send }: Props) {
     case "video":
       return <VideoSlide slide={slide} onEnded={() => send("ended")} />;
     case "top5":
-      return slide.layout === "stack" ? (
-        <StackSlide slide={slide} index={index} step={step} onNext={() => send("next")} />
-      ) : (
-        <Top5Slide slide={slide} index={index} step={step} />
+      if (slide.layout === "stack") return <StackSlide slide={slide} index={index} step={step} onNext={() => send("next")} onEnded={() => send("ended")} />;
+      if (slide.layout === "wordle") return <WordleSlide slide={slide} step={step} />;
+      if (slide.layout === "grid") return <GridSlide slide={slide} index={index} step={step} onEnded={() => send("ended")} />;
+      return <Top5Slide slide={slide} index={index} step={step} />;
+    case "cards":
+      return <CardsSlide slide={slide} step={step} onNext={() => send("next")} />;
+    case "bars":
+      return <BarsSlide slide={slide} phase={phase} onFinish={() => send("finish")} />;
+    case "vote":
+      return (
+        <VoteSlide
+          slide={slide}
+          onChoose={(song) => {
+            onChoose(song);
+            send("reveal");
+          }}
+          onFinish={() => send("finish")}
+        />
       );
     case "vs":
       return <VsSlide slide={slide} phase={phase} onFinish={() => send("finish")} />;

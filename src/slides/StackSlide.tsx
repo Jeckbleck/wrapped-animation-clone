@@ -1,4 +1,4 @@
-import { animate, motion, useMotionValue, useTransform, type PanInfo } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { mediaKind, mediaUrl, posterUrl } from "../content/media.ts";
 import type { SlideOf } from "../content/schema.ts";
@@ -6,18 +6,15 @@ import { STACK_STEPS } from "../engine/state.ts";
 import { Clip } from "./Clip.tsx";
 import { arrange, type Spot } from "./collage.ts";
 import { Ribbon } from "./Ribbon.tsx";
+import { Swipeable } from "./Swipeable.tsx";
 
 type Entry = SlideOf<"top5">["entries"][number];
-type Props = { slide: SlideOf<"top5">; index: number; step: number; onNext: () => void };
+type Props = { slide: SlideOf<"top5">; index: number; step: number; onNext: () => void; onEnded: () => void };
 
 /** By rank, first place first. */
 const TILT = [-3, 6, -8, 4, -6];
 const NUDGE = [[0, 0], [3, -2], [-4, 2], [4, 3], [-2, -3]];
 const PILE_TILT = [-3, 5, -6, 7, -5];
-
-/** A photo counts as slid away past this share of the slide's width, or with a quick flick. */
-const FAR_ENOUGH = 0.2;
-const FLICK = 500;
 
 /** Shape of the photo or video, needed to size a card around it without cropping. */
 function useRatio({ media }: Entry): number {
@@ -37,7 +34,7 @@ function useRatio({ media }: Entry): number {
 const still = (media: string) => (mediaKind(media) === "video" ? posterUrl(media) : mediaUrl(media));
 
 /** Photos in a crooked stack, fifth place on top. Slide each one away, then see all five with the list. */
-export function StackSlide({ slide, index, step, onNext }: Props) {
+export function StackSlide({ slide, index, step, onNext, onEnded }: Props) {
   const area = useRef<HTMLDivElement>(null);
   const finished = step === STACK_STEPS;
   const topRank = STACK_STEPS - step;
@@ -48,10 +45,10 @@ export function StackSlide({ slide, index, step, onNext }: Props) {
   return (
     <div className="slide stack">
       <Ribbon index={index} />
-      <h2 className="heading">{slide.title}</h2>
+      {slide.title && <h2 className="heading">{slide.title}</h2>}
       <div ref={area} className="stack-area">
         {slide.entries.map((entry, i) => (
-          <Card key={i} entry={entry} rank={i + 1} ratio={ratios[i]} topRank={topRank} onNext={onNext} />
+          <Card key={i} entry={entry} rank={i + 1} ratio={ratios[i]} topRank={topRank} onNext={onNext} onEnded={onEnded} />
         ))}
         {finished && <Pile entries={slide.entries} ratios={ratios} area={area.current!} />}
       </div>
@@ -79,55 +76,31 @@ export function StackSlide({ slide, index, step, onNext }: Props) {
   );
 }
 
-type CardProps = { entry: Entry; rank: number; ratio: number; topRank: number; onNext: () => void };
+type CardProps = { entry: Entry; rank: number; ratio: number; topRank: number; onNext: () => void; onEnded: () => void };
 
-function Card({ entry, rank, ratio, topRank, onNext }: CardProps) {
-  const card = useRef<HTMLDivElement>(null);
-  const direction = useRef(1);
-  const x = useMotionValue(0);
-  const turn = useTransform(x, (value) => TILT[rank - 1] + value / 40);
-  const gone = rank > topRank;
-  const onTop = rank === topRank;
-
-  useEffect(() => {
-    if (!gone) return;
-    const stage = card.current!.closest<HTMLElement>(".stage")!.offsetWidth;
-    const leave = animate(x, direction.current * stage * 1.5, { duration: 0.45, ease: "easeIn" });
-    return () => leave.stop();
-  }, [gone, x]);
-
-  const onDragEnd = (_: unknown, { offset, velocity }: PanInfo) => {
-    const stage = card.current!.closest<HTMLElement>(".stage")!.offsetWidth;
-    // Springs back unless the slide accepts the step, which then sends the photo away instead.
-    animate(x, 0, { type: "spring", bounce: 0.3, duration: 0.5 });
-    if (Math.abs(offset.x) < stage * FAR_ENOUGH && Math.abs(velocity.x) < FLICK) return;
-    direction.current = Math.sign(offset.x) || 1;
-    onNext();
-  };
-
+function Card({ entry, rank, ratio, topRank, onNext, onEnded }: CardProps) {
   const [left, top] = NUDGE[rank - 1];
-  const place = { "--ratio": ratio, "--left": left, "--top": top } as CSSProperties as object;
   return (
-    <motion.div
-      ref={card}
-      className={onTop ? "photo-card on-top" : "photo-card"}
-      style={{ x, rotate: turn, zIndex: rank, ...place }}
-      drag={onTop ? "x" : false}
-      dragMomentum={false}
-      onDragEnd={onDragEnd}
+    <Swipeable
+      rank={rank}
+      topRank={topRank}
+      tilt={TILT[rank - 1]}
+      className="photo-card"
+      style={{ "--ratio": ratio, "--left": left, "--top": top } as CSSProperties}
+      onNext={onNext}
     >
-      <Picture entry={entry} rank={rank} playing={onTop} started={rank >= topRank} />
-    </motion.div>
+      <Picture entry={entry} rank={rank} playing={rank === topRank} started={rank >= topRank} onEnded={onEnded} />
+    </Swipeable>
   );
 }
 
-type PictureProps = { entry: Entry; rank: number; playing?: boolean; started?: boolean };
+type PictureProps = { entry: Entry; rank: number; playing?: boolean; started?: boolean; onEnded?: () => void };
 
 /** Videos show a still until they reach the top, and hold their frame once slid away. */
-function Picture({ entry: { media, alt, hasSound }, rank, playing = false, started = false }: PictureProps) {
+function Picture({ entry: { media, alt, hasSound }, rank, playing = false, started = false, onEnded }: PictureProps) {
   if (!media) return <div className="no-photo"><b>{rank}</b></div>;
   if (mediaKind(media) === "video" && started) {
-    return <Clip src={media} alt={alt} hasSound={hasSound} paused={!playing} className="photo" />;
+    return <Clip src={media} alt={alt} hasSound={hasSound} paused={!playing} className="photo" onEnded={onEnded} />;
   }
   return <img className="photo" src={still(media)} alt={alt ?? ""} draggable={false} />;
 }

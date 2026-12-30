@@ -36,7 +36,8 @@ export function Top5Slide({ slide, index, step }: Props) {
   );
 }
 
-function Place({ slide, index, rank }: { slide: SlideOf<"top5">; index: number; rank: number }) {
+/** One entry filling the slide, with its place. */
+export function Place({ slide, index, rank, onEnded }: { slide: SlideOf<"top5">; index: number; rank: number; onEnded?: () => void }) {
   const { label, media, alt, hasSound } = slide.entries[rank - 1];
   return (
     <motion.div
@@ -45,7 +46,7 @@ function Place({ slide, index, rank }: { slide: SlideOf<"top5">; index: number; 
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
     >
-      {media ? <FramedMedia src={media} alt={alt} hasSound={hasSound} /> : <Ribbon index={index + rank} />}
+      {media ? <FramedMedia src={media} alt={alt} hasSound={hasSound} onEnded={onEnded} /> : <Ribbon index={index + rank} />}
       <div className="place-text">
         <motion.b initial={{ scale: 2.2 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0.45, duration: 0.6 }}>
           {rank}

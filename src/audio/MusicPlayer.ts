@@ -10,11 +10,13 @@ type Track = { audio: HTMLAudioElement; fade?: { stop: () => void } };
 export class MusicPlayer {
   private tracks = new Map<string, Track>();
   private current: string | null = null;
+  private held = false;
   private muted = false;
 
-  /** Asking for the track already playing keeps it going without a break. */
+  /** Asking for the track already playing keeps it going without a break. At volume 0 it waits where it is. */
   play(url: string | null, volume: number) {
     this.current = url;
+    this.held = volume === 0;
     if (url && !this.tracks.has(url)) {
       const audio = new Audio(url);
       audio.loop = true;
@@ -34,7 +36,7 @@ export class MusicPlayer {
   /** Also called on every click and key, because browsers block sound before the first one. */
   resume() {
     const track = this.current && this.tracks.get(this.current);
-    if (track && track.audio.paused && !document.hidden) track.audio.play().catch(() => {});
+    if (track && !this.held && track.audio.paused && !document.hidden) track.audio.play().catch(() => {});
   }
 
   pause() {
@@ -55,6 +57,7 @@ export class MusicPlayer {
     const settle = () => {
       if (target > 0) return;
       audio.pause();
+      if (this.current && this.tracks.get(this.current) === track) return; // Held: carries on from here later.
       audio.currentTime = 0; // The next slide to use it starts from the beginning.
     };
     if (audio.volume === target) return settle();

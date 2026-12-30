@@ -23,6 +23,7 @@ const slideSchema = z.discriminatedUnion("type", [
   z.strictObject({
     ...base, type: z.literal("basic"),
     title: z.string(), text: z.string().optional(),
+    value: z.number().optional(), unit: z.string().optional(),
     media: z.string().optional(), alt: z.string().optional(), hasSound: z.boolean().optional(),
   }),
   z.strictObject({
@@ -32,10 +33,34 @@ const slideSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({
     ...base, type: z.literal("top5"),
-    title: z.string(), layout: z.enum(["stack"]).optional(),
+    title: z.string().optional(), layout: z.enum(["stack", "wordle", "grid"]).optional(),
     entries: z.array(z.strictObject({
       label: z.string(), media: z.string().optional(), alt: z.string().optional(), hasSound: z.boolean().optional(),
     })).length(5),
+  }).refine((t) => t.layout === "grid" || t.title !== undefined, {
+    path: ["title"], message: "is needed, except with layout \"grid\", which shows none",
+  }),
+  z.strictObject({
+    ...base, type: z.literal("cards"),
+    title: z.string(), brand: z.string(), packLabel: z.string().optional(), hint: z.string().optional(),
+    entries: z.array(z.strictObject({
+      name: z.string(), photo: z.string().optional(), tag: z.string(), number: z.string(),
+      fields: z.array(z.strictObject({ label: z.string(), value: z.string(), note: z.string().optional() })).length(4),
+    })).length(8),
+  }),
+  z.strictObject({
+    ...base, type: z.literal("bars"),
+    title: z.string(), value: z.number(), text: z.string().optional(),
+    entries: z.array(side).min(2).max(8),
+  }).refine((b) => b.entries.some((entry) => entry.value > 0), {
+    path: ["entries"], message: "at least one value must be above 0",
+  }),
+  z.strictObject({
+    ...base, type: z.literal("vote"),
+    title: z.string(), text: z.string().optional(), chosenText: z.string(), playUntil: z.string(),
+    songs: z.array(z.strictObject({
+      title: z.string(), artist: z.string().optional(), song: z.string(), cover: z.string().optional(),
+    })).length(3),
   }),
   z.strictObject({
     ...base, type: z.literal("vs"),
@@ -98,6 +123,11 @@ export function parseStory(raw: unknown): Story {
   if (repeated.length) {
     throw new Error(repeated.map((id) => `Slide id "${id}" is used more than once`).join("\n"));
   }
+  result.data.slides.forEach((slide, i) => {
+    if (slide.type === "vote" && ids.indexOf(slide.playUntil) <= i) {
+      throw new Error(`Slide ${i + 1} ("${slide.id}"): playUntil: must be the id of a later slide`);
+    }
+  });
   return result.data;
 }
 
@@ -107,7 +137,7 @@ const CAPTION_FIELDS = ["subtitle", "caption", "text", "closeText", "farText", "
 /** Text too long to read from the back of the room. Warnings only, never a failure. */
 export function lengthWarnings(story: Story): string[] {
   return story.slides.flatMap((slide) => {
-    const labels = slide.type === "top5" ? slide.entries : slide.type === "vs" ? [slide.left, slide.right] : [];
+    const labels = slide.type === "top5" || slide.type === "bars" ? slide.entries : slide.type === "vs" ? [slide.left, slide.right] : [];
     const texts: [string, unknown][] = [...Object.entries(slide), ...labels.map((l): [string, string] => ["label", l.label])];
     return texts.flatMap(([field, value]) => {
       const limit =
