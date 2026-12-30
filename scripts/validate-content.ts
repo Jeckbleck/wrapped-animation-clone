@@ -1,9 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { parseLooks, unusedLooks } from "../src/backdrop/look.ts";
 import { mediaKind, mediaRefs, outputName, posterName } from "../src/content/media.ts";
 import { lengthWarnings, parseStory } from "../src/content/schema.ts";
-import { OUTPUT, STORY, originals } from "./paths.ts";
+import { LOOK, OUTPUT, STORY, originals } from "./paths.ts";
 
+let file = "story.json";
 try {
   const story = parseStory(JSON.parse(readFileSync(STORY, "utf8")));
   const normalise = (name: string) => name.normalize("NFC").toLowerCase();
@@ -21,9 +23,14 @@ try {
   });
   if (problems.length) throw new Error(problems.join("\n"));
 
+  file = "look.json";
+  for (const id of unusedLooks(parseLooks(JSON.parse(readFileSync(LOOK, "utf8"))), story.slides)) {
+    console.warn(`look.json: no slide is called "${id}", so its look is not used`);
+  }
+
   for (const warning of lengthWarnings(story)) console.warn(`Long text: ${warning}`);
   console.log(`story.json is valid: ${story.slides.length} slides.`);
 } catch (error) {
-  console.error(`\ncontent/story.json has problems:\n\n${(error as Error).message}\n`);
+  console.error(`\ncontent/${file} has problems:\n\n${(error as Error).message}\n`);
   process.exit(1);
 }

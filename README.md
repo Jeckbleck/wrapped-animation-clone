@@ -43,8 +43,28 @@ It works with Wi-Fi off. Opening `dist/index.html` directly does not work.
 | Space | Pause or resume a video |
 | `M` | Mute |
 | `F` | Full screen |
+| `E` | Edit menu, only in `npm run dev` |
 
 Page Up and Page Down are there for presentation clickers.
+
+## Backdrops and transitions
+
+1. Run `npm run dev` and press `E`. The edit menu opens beside the show.
+2. Go to a slide and choose its backdrop, theme and pattern, and the transition that leads into it. Changes show at once.
+3. Press **Save**. This writes `content/look.json`.
+4. Run `npm run build` before the show. The menu itself is not part of the build.
+
+To see a transition again, press Left arrow, then Shift + Right arrow. Going back, or jumping with the bars at the top, always uses a quick, plain fade.
+
+- To keep one backdrop going over several slides, choose **Same as slide …** and the `plain` transition. The pattern carries on without a break and only the text changes.
+- `morph` bends one shape into the next. It looks best between shapes made of bands, which is all of them except blocks, blades and light speed.
+- Between two videos there is no pattern to work with, so `light speed` shows best there.
+- Text and the light behind pictures take their colours from the backdrop's theme, and text on a full-screen photo or video takes its colour from that picture. **Text colour** and **Light behind pictures** in the menu change this for one slide. For the light, **Size** is how far it fades out and **Spread** is how much of it is solid before the fade. Strength 0 turns it off. Up to 100, **Calm middle** clears the middle for the text. From there to 200, the pattern also draws back to the corners, dims and loses detail. Below 60, text gets a stronger dark halo.
+- A slide without a look keeps its flat colour and ribbon. A slide with a backdrop uses light text.
+- Videos and `memory` slides cover the whole frame, so they only have a transition. The picture grid keeps its own opening.
+- Looks belong to a slide's `id`. After renaming a slide, rename it in `content/look.json` too. `npm run validate` warns about looks that no longer belong to a slide.
+- If the show stutters, set **Trail** to 0 on the slides where it happens. It is the heaviest setting.
+- Backdrops need WebGL 2. Without it, the show runs with flat colours.
 
 ## Adding your own photos and videos
 
@@ -76,7 +96,7 @@ Slides play in the order they appear in `content/story.json`. Each needs a uniqu
 | `basic` | `title`, and optionally `text`, `value` and `unit` (a number that counts up as the slide opens), `media` (a photo or video), `alt`, `hasSound` |
 | `video` | `src`, `alt`, and optionally `text`, `hasSound`, `fit` |
 | `top5` | `title`, optionally `layout`, and exactly five `entries`, first place first. Each has a `label`, and optionally `media`, `alt`, `hasSound` |
-| `cards` | `title`, `brand` (shown on the pack and every card), optionally `packLabel` and `hint` (small text on and under the pack), and exactly eight `entries`, first place first. Each has a `name`, `tag` and `number` (side strip), exactly four `fields` (each a `label` and a `value`, optionally a `note`), and optionally `photo` |
+| `cards` | `title`, `brand` (shown on the pack and every card), optionally `packLabel` and `hint` (small text on and under the pack), and exactly eight `entries`, first place first. Each has a `name`, `tag` and `number` (side strip), exactly four `fields` (each a `label` and a `value`, optionally a `note`), and optionally `photo` and `finish`: `gold`, `violet`, `coral`, `emerald`, `magenta`, `cobalt`, `crimson` or `silver`. Without a `finish`, the cards use them in that order, first place first |
 | `bars` | `title` and `value` (the total, which counts up first), two to eight `entries` (each a `label` and a `value`), and optionally `text` (says what the bars show) |
 | `vote` | `title`, `chosenText`, `playUntil` (the `id` of the last slide that plays the chosen song), exactly three `songs` (each a `title` and a `song` file, optionally an `artist` and a `cover` picture), and optionally `text` |
 | `vs` | `title`, `left` and `right` (each a `label` and a `value`), and optionally `caption` |

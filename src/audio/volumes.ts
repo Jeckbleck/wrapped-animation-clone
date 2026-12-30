@@ -9,7 +9,7 @@ export const MUSIC_UNDER_VIDEO = 0.15;
 export const VIDEO = 0.05;
 
 /** The camera on slide 15. */
-export const WHOOSH = 0.15;
+export const WHOOSH = 0.01;
 /** Cards sliding away on slides 7 and 9. */
 export const CARD_FLIP = 0.009;
 /** The pack opening on slide 9. This one may go above 1, because the recording is thin. */

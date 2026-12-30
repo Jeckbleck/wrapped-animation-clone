@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import type { SlideOf } from "../content/schema.ts";
 import { TOP5_STEPS } from "../engine/state.ts";
+import { MatchText } from "./MatchText.tsx";
 import { FramedMedia } from "./Media.tsx";
 import { Ribbon } from "./Ribbon.tsx";
 
@@ -47,6 +48,7 @@ export function Place({ slide, index, rank, onEnded }: { slide: SlideOf<"top5">;
       transition={{ duration: 0.35, ease: "easeOut" }}
     >
       {media ? <FramedMedia src={media} alt={alt} hasSound={hasSound} onEnded={onEnded} /> : <Ribbon index={index + rank} />}
+      {media && <MatchText src={media} />}
       <div className="place-text">
         <motion.b initial={{ scale: 2.2 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0.45, duration: 0.6 }}>
           {rank}

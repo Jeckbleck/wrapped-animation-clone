@@ -5,6 +5,10 @@ const base = {
   theme: z.enum(["lime", "coral", "violet", "ink"]),
   music: z.string().optional(),
 };
+/** The looks a card can have. Without one, cards take them in this order, from first place down. */
+export const FINISH_NAMES = ["gold", "violet", "coral", "emerald", "magenta", "cobalt", "crimson", "silver"] as const;
+export type Finish = (typeof FINISH_NAMES)[number];
+
 const entry = z.strictObject({ label: z.string(), value: z.number() });
 
 const side = z.strictObject({ label: z.string(), value: z.number().nonnegative() });
@@ -46,6 +50,7 @@ const slideSchema = z.discriminatedUnion("type", [
     title: z.string(), brand: z.string(), packLabel: z.string().optional(), hint: z.string().optional(),
     entries: z.array(z.strictObject({
       name: z.string(), photo: z.string().optional(), tag: z.string(), number: z.string(),
+      finish: z.enum(FINISH_NAMES).optional(),
       fields: z.array(z.strictObject({ label: z.string(), value: z.string(), note: z.string().optional() })).length(4),
     })).length(8),
   }),

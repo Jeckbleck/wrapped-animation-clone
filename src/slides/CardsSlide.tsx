@@ -7,15 +7,14 @@ import type { SlideOf } from "../content/schema.ts";
 import { CARDS_STEPS } from "../engine/state.ts";
 import { CardPack } from "./CardPack.tsx";
 import { packCircles, type Circle } from "./circles.ts";
+import { finishOf, glitter, ring } from "./finishes.ts";
 import { Swipeable } from "./Swipeable.tsx";
 import { longestWord } from "./text.ts";
 
 type Entry = SlideOf<"cards">["entries"][number];
 type Props = { slide: SlideOf<"cards">; step: number; onNext: () => void };
 
-/** Repeats through the deck, so each card stands out from the one behind it. */
-const COLOURS = ["#5b3fd6", "#a3158f", "#b5341b", "#0f6b5c"];
-const colour = (rank: number) => ({ "--card": COLOURS[(rank - 1) % COLOURS.length] }) as CSSProperties;
+const colour = (rank: number, { finish }: Entry) => ({ "--card": finishOf(rank, finish).colour, "--tint": finishOf(rank, finish).tint }) as CSSProperties;
 
 /** A sealed pack opens to a neat deck, last place on top. Slide each card away, then see everyone ranked. */
 export function CardsSlide({ slide, step, onNext }: Props) {
@@ -52,10 +51,10 @@ export function CardsSlide({ slide, step, onNext }: Props) {
               rank={rank}
               topRank={topRank}
               className="deck-card"
-              style={{ ...colour(rank), "--depth": depth, "--rank": rank, transitionDelay: step === 1 ? "1.3s" : "0s" } as CSSProperties}
+              style={{ ...colour(rank, entry), "--depth": depth, "--rank": rank, transitionDelay: step === 1 ? "1.3s" : "0s" } as CSSProperties}
               onNext={onNext}
             >
-              <CharacterCard entry={entry} brand={slide.brand} />
+              <CharacterCard entry={entry} brand={slide.brand} picture={finishOf(rank, entry.finish).picture} />
             </Swipeable>
           );
         })}
@@ -69,11 +68,15 @@ export function CardsSlide({ slide, step, onNext }: Props) {
 const fit = (text: string, largest: number, room: number) =>
   ({ fontSize: `${Math.min(largest, room / (Math.max(1, text.length) * 0.5))}cqw` });
 
-function CharacterCard({ entry: { name, photo, tag, number, fields }, brand }: { entry: Entry; brand: string }) {
+function CharacterCard({ entry: { name, photo, tag, number, fields }, brand, picture }: { entry: Entry; brand: string; picture: string }) {
   return (
-    <article className="character">
+    <article className="character" style={{ backgroundImage: `url(${picture})` }}>
       <div className="character-main">
-        <Portrait name={name} photo={photo} />
+        <img className="character-glitter" src={glitter} alt="" draggable={false} />
+        <div className="character-photo">
+          <Portrait name={name} photo={photo} />
+          <img src={ring} alt="" draggable={false} />
+        </div>
         <h3 style={fit(name, 20, 72)}>{name}</h3>
         <dl>
           {fields.map(({ label, value, note }, i) => (
@@ -122,11 +125,12 @@ function Ranking({ slide }: { slide: SlideOf<"cards"> }) {
           <motion.div
             key={i}
             className="ranking-face"
-            style={{ ...(colour(i + 1) as object), left: `${x * 100}%`, top: `${y * 100}%`, height: `${radius * 200}%`, x: "-50%", y: "-50%" }}
+            style={{ ...(colour(i + 1, slide.entries[i]) as object), left: `${x * 100}%`, top: `${y * 100}%`, height: `${radius * 200}%`, x: "-50%", y: "-50%" }}
             initial={{ opacity: 0, scale: 0.4 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "spring", bounce: 0.35, duration: 0.6, delay: delay(i) }}
           >
+            <i className="glow" />
             <Portrait {...slide.entries[i]} />
           </motion.div>
         ))}

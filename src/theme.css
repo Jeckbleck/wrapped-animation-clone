@@ -3,6 +3,16 @@
 [data-theme="violet"] { --bg: #4a2ad0; --ink: #f6f0ff; --ribbon: #a3158f; --left: #ff7a5c; --right: #d8f03c; }
 [data-theme="ink"]    { --bg: #14131c; --ink: #f8f3e6; --ribbon: #6d4bff; --left: #ff6a4d; --right: #d8f03c; }
 
+/* The text and the light behind pictures take their colour from the backdrop, or from the theme where there is none. */
+[data-light="ink"]    { --title: #ffb09a; --body: #d6caff; --glow-a: #6a3cff; --glow-b: #ff6a4d; }
+[data-light="coral"]  { --title: #ffd75e; --body: #ffc2b0; --glow-a: #d42a5a; --glow-b: #ffb13d; }
+[data-light="violet"] { --title: #ffe3a6; --body: #e9c8ff; --glow-a: #8a2be0; --glow-b: #ff5a9c; }
+[data-light="lime"]   { --title: #def45a; --body: #a4f3d8; --glow-a: #5a35e8; --glow-b: #b4e234; }
+/* Flat slides are bright, so their text is dark, or bright on violet. */
+.slide:not(.on-backdrop)[data-light="lime"]   { --title: #4a1fc0; --body: #1f4a12; --glow-a: #ff6a4d; --glow-b: #4a2ad0; }
+.slide:not(.on-backdrop)[data-light="coral"]  { --title: #3d0f6e; --body: #4d0a1c; --glow-a: #ffd23f; --glow-b: #4a2ad0; }
+.slide:not(.on-backdrop)[data-light="violet"] { --title: #d8f03c; --body: #ffd6c9; --glow-a: #ff5a9c; --glow-b: #d8f03c; }
+
 * { box-sizing: border-box; margin: 0; }
 
 html, body, #root { height: 100%; overflow: hidden; background: #08080c; }
@@ -28,7 +38,18 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
   touch-action: manipulation;
 }
 
-.slide { position: absolute; inset: 0; overflow: hidden; background: var(--bg); color: var(--ink); }
+.slide { position: absolute; inset: 0; overflow: hidden; background: var(--bg); color: var(--body); }
+
+/* One canvas behind all slides. A slide with a backdrop is see-through, and a flat one covers it. */
+.backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
+.on-backdrop, .on-backdrop .slide:not(.over-photo) { background: none; }
+.on-backdrop .ribbon { display: none; }
+/* A dark halo keeps coloured text readable where a bright band passes behind it. */
+.on-backdrop { text-shadow: 0 0 0.8cqw #000d, 0 0 2.5cqw #000b, 0 0 6cqw #0009; }
+/* The pattern runs right through the middle here. */
+.on-backdrop.busy { text-shadow: 0 0 0.7cqw #000, 0 0 1.6cqw #000, 0 0 3.5cqw #000, 0 0 7cqw #000, 0 0 7cqw #000c; }
+/* These letters are separate boxes, so each shadow would fall on the letter before it. */
+.on-backdrop .intro .heading, .on-backdrop .pack, .on-backdrop .tile, .on-backdrop .character-strip, .on-backdrop .character-note { text-shadow: none; }
 
 /* The bars are thin, so the area that can be clicked reaches the top of the stage and a little below them. */
 .progress { position: absolute; z-index: 2; inset: 0 2.5cqw auto; display: flex; }
@@ -61,6 +82,39 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
   text-wrap: balance;
   overflow-wrap: break-word;
 }
+.heading, .stat-number, .stat-unit, .basic-count, .bars-number, .bars-column b, .vs-count, .top5-list b, .stack-label b, .stack-list b, .cards-count b, .song-text b, .place-text b, .photo-caption, .intro-start { color: var(--title); }
+.pack .heading { color: inherit; }
+/* Set by MatchText from the photo or video itself, unless the slide has a colour of its own. */
+.over-photo:not([data-own-text] *) { --title: var(--match-title, #fff); --body: var(--match-body, #fff); }
+.over-photo .photo-caption, .over-photo .place-text > * { transition: color 0.8s; }
+
+/* The light behind pictures: how strong (0 to 1), how far it fades out, and how much of it is solid before the fade starts. */
+:root { --light: 1; --light-size: 9cqw; --light-spread: 1cqw; }
+/* The same light for pictures that cannot have one of their own to breathe. */
+.stat-end img, .grid-plane > *, .song-sleeve {
+  --near: color-mix(in srgb, var(--glow-b) calc(var(--light) * 100%), transparent);
+  --far: color-mix(in srgb, var(--glow-a) calc(var(--light) * 100%), transparent);
+  box-shadow: 0 0 calc(var(--light-size) * 0.7) calc(var(--light-spread) - 1cqw) var(--far), 0 0 calc(var(--light-size) * 0.25) calc(var(--light-spread) * 0.5 - 0.5cqw) var(--near);
+}
+/* Light from behind a picture, in place of any border. It breathes along with the backdrop. Only its strength changes, so it is drawn once. */
+.glow {
+  position: absolute;
+  inset: 0.5cqw;
+  border-radius: inherit;
+  --aside: calc(var(--light-size) * 0.22);
+  box-shadow:
+    calc(-1 * var(--aside)) calc(-1 * var(--aside)) var(--light-size) var(--light-spread) var(--glow-a),
+    var(--aside) var(--aside) var(--light-size) var(--light-spread) var(--glow-b),
+    0 0 calc(var(--light-size) * 0.28) var(--glow-b);
+  will-change: opacity;
+  animation: glow 1.85s ease-in-out infinite alternate;
+}
+@keyframes glow { from { opacity: calc(0.62 * var(--light)); } to { opacity: var(--light); } }
+@media (prefers-reduced-motion: reduce) { .glow { animation: none; opacity: var(--light); } }
+.lit { flex: 1; min-height: 0; width: 100%; container-type: size; display: grid; place-items: center; }
+.lit-frame { position: relative; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); transition: opacity 0.2s; }
+.lit-media { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+
 .caption { font-size: 7cqw; font-weight: 700; line-height: 1.12; text-wrap: balance; overflow-wrap: break-word; }
 
 .intro { display: flex; flex-direction: column; justify-content: flex-end; gap: 5cqw; padding: 12cqw 8cqw; }
@@ -92,10 +146,10 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .stat-number { font: 1000 calc(var(--size) * 1cqw) / 0.8 "Sofia Extra", sans-serif; font-variant-numeric: tabular-nums; }
 .stat-unit { margin-top: 3cqw; font: 900 13cqw / 1 "Sofia Extra", sans-serif; }
 .stat-end { align-self: end; }
-.stat-end img { display: block; max-width: 100%; max-height: 26cqh; margin-bottom: 4cqw; border-radius: 3cqw; }
+.stat-end img { display: block; max-width: 100%; max-height: 26cqh; margin-bottom: 4cqw; }
 
 /* Anything with a photo or video filling the slide. */
-.over-photo { background: #000; color: #fff; }
+.over-photo { background: #000; }
 .over-photo::after { content: ""; position: absolute; inset: 0 0 auto; height: 14cqw; background: linear-gradient(#0007, transparent); }
 .media-blur { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(4cqw) brightness(0.55); }
 .media-whole, .media-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -118,7 +172,6 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .count-up { display: inline-grid; font-variant-numeric: tabular-nums; }
 .count-up > * { grid-area: 1 / 1; }
 .count-up-space { visibility: hidden; }
-.basic-media { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 
 .top5 { display: flex; flex-direction: column; gap: 5cqw; padding: 13cqw 8cqw 7cqw; }
 .top5 > * { position: relative; }
@@ -179,7 +232,7 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .swipeable.on-top { cursor: grab; }
 .swipeable.on-top:active { cursor: grabbing; }
 .pile-photo { position: absolute; }
-.photo, .no-photo { display: block; width: 100%; height: 100%; object-fit: cover; border: 1.4cqw solid #fff; box-shadow: 0 1cqw 4cqw #0006; pointer-events: none; }
+.photo, .no-photo { display: block; width: 100%; height: 100%; object-fit: cover; position: relative; pointer-events: none; }
 .no-photo { display: grid; place-items: center; container-type: size; background: var(--ribbon); }
 .no-photo b { font: 1000 60cqmin / 1 "Sofia Extra", sans-serif; }
 /* Fixed height, so a longer name does not resize the photos. */
@@ -243,9 +296,9 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
   grid-template-columns: 1fr 16cqw;
   border-radius: 34cqw 5cqw 5cqw 5cqw;
   overflow: hidden;
-  /* Flat on purpose: each new kind of gradient or blurred shadow freezes the show for half a second the first time. */
-  background: var(--card);
-  border: 0.5cqw solid #0005;
+  /* The finish is a picture on purpose: each new kind of gradient or blurred shadow freezes the show for half a second the first time. */
+  background: var(--card) center / 100% 100%;
+  position: relative;
   color: #fff;
   pointer-events: none;
 }
@@ -262,9 +315,18 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .portrait { flex: none; aspect-ratio: 1; border-radius: 50%; overflow: hidden; display: grid; place-items: center; container-type: size; background: color-mix(in oklab, var(--card), #000 45%); color: #fff; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
 .portrait b { font: 1000 60cqh / 1 "Sofia Extra", sans-serif; }
-.character .portrait { width: 64cqw; border: 1cqw solid #ffffffb0; }
+.character-photo { flex: none; position: relative; width: 65cqw; aspect-ratio: 1; }
+/* A little smaller than its silver ring, which hides the edge. */
+.character-photo .portrait { position: absolute; inset: 2%; }
+.character-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Under everything else on the card. */
+.character-glitter { position: absolute; inset: 0; width: 100%; height: 100%; }
+.character h3, .character dl { position: relative; color: color-mix(in oklab, var(--tint), #fff 25%); }
+/* Three sharp steps instead of a blur, which would be slow to draw on eight moving cards. */
+.character h3 { text-shadow: 0.35cqw 0.45cqw 0 #0006, 0.7cqw 0.9cqw 0 #0004, 1.05cqw 1.35cqw 0 #0002; }
+.character dt, .character dd:not(.character-note) { text-shadow: 0.2cqw 0.28cqw 0 #0006, 0.4cqw 0.56cqw 0 #0004, 0.6cqw 0.84cqw 0 #0002; }
 .character h3 { flex: 1; display: grid; align-content: center; font: 1000 20cqw / 1 "Sofia Extra", sans-serif; white-space: nowrap; }
-.character dl { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw 4cqw; border-top: 0.7cqw solid #fff; padding-top: 3.5cqw; }
+.character dl { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw 4cqw; border-top: 0.7cqw solid currentColor; padding-top: 3.5cqw; }
 .character dl > div { min-width: 0; min-height: 17cqw; }
 .character dt { font-weight: 800; line-height: 1.1; white-space: nowrap; }
 .character dd { margin: 0; font: 900 11cqw / 1 "Sofia Extra", sans-serif; white-space: nowrap; }
@@ -275,7 +337,9 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
   justify-content: space-between;
   writing-mode: vertical-rl;
   padding: 7cqw 0;
-  background: #ffffff38;
+  position: relative;
+  background: #ffffff80;
+  color: #14131c;
   /* Wider beside the brand, then narrower, like a tab. */
   clip-path: polygon(0 0, 100% 0, 100% 100%, 18% 100%, 18% 49%, 0 44%);
 }
@@ -290,8 +354,8 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .ranking .stack-list { grid-template-rows: repeat(4, auto); grid-template-columns: 1fr 1fr; grid-auto-flow: column; gap: 2.5cqw 4cqw; }
 .ranking .stack-list li { grid-template-columns: 6cqw 1fr; font-size: 8cqw; }
 .ranking .stack-list span { min-width: 0; overflow-wrap: break-word; }
-.ranking-face { position: absolute; aspect-ratio: 1; }
-.ranking-face .portrait { height: 100%; }
+.ranking-face { position: absolute; aspect-ratio: 1; border-radius: 50%; }
+.ranking-face .portrait { height: 100%; position: relative; }
 
 .place-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4cqw; }
 .place-text b { font: 1000 60cqw / 0.72 "Sofia Extra", sans-serif; transform-origin: left bottom; }
@@ -331,7 +395,7 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .chosen .song { pointer-events: none; }
 .song-chosen { z-index: 1; }
 .song > * { position: absolute; }
-.song-sleeve { overflow: hidden; border-radius: 1.5cqw; background: var(--colour); outline: 0.8cqw solid #fff; }
+.song-sleeve { overflow: hidden; border-radius: 1.5cqw; background: var(--colour); }
 .song-sleeve > * { display: block; width: 100%; height: 100%; object-fit: cover; }
 .record { display: block; width: 100%; height: 100%; transition: translate 0.25s ease-out; animation: play 2.4s linear infinite; }
 @keyframes play { to { transform: rotate(1turn); } }

@@ -245,3 +245,22 @@ describe("edges", () => {
     expect(s.send("restart")).toEqual([0, "done"]);
   });
 });
+
+describe("transitions that hold a slide back", () => {
+  const slides: SlideKind[] = ["basic", "cards", "basic"];
+  const leads = [0, 0.8, 0];
+  const at = (state: EngineState, type: "next" | "back" | "skip" | "jump", now: number, to?: number) => reducer(state, { type, now, to }, slides, leads);
+
+  it("counts the guard from when the slide starts, so the pack still lands first", () => {
+    const entered = at(initialState(slides), "next", 1000);
+    expect(entered.lead).toBe(0.8);
+    expect(at(entered, "next", 1000 + PACK_IN_MS + 700).step).toBe(0);
+    expect(at(entered, "next", 1000 + PACK_IN_MS + 800).step).toBe(1);
+  });
+  it("can be skipped, and does not apply to going back or jumping", () => {
+    const entered = at(initialState(slides), "next", 1000);
+    expect(at(entered, "skip", 1001).index).toBe(2);
+    expect(at(at(entered, "skip", 1001), "back", 2000).lead).toBe(0);
+    expect(at(initialState(slides), "jump", 1000, 1).lead).toBe(0);
+  });
+});

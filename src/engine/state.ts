@@ -22,6 +22,8 @@ export type EngineState = {
   visit: number;
   /** When the slide last changed step. "next" is ignored for GUARD_MS after it. */
   changedAt: number;
+  /** Seconds the transition holds this slide back. 0 when it did not arrive by going forward. */
+  lead: number;
 };
 
 export type EngineEvent = {
@@ -76,19 +78,21 @@ const guard = (kind: SlideKind, step: number) => {
   return GUARD_MS;
 };
 
-const enter = (slides: SlideKind[], index: number, visit: number, now: number): EngineState => {
+const enter = (slides: SlideKind[], index: number, visit: number, now: number, lead = 0): EngineState => {
   const waits = TAP_TO_REVEAL.includes(slides[index]) || GAMES.includes(slides[index]);
   const phase = REVEALS_ITSELF.includes(slides[index]) ? "revealing" : waits ? "setup" : "done";
-  return { index, phase, step: 0, visit, changedAt: now };
+  // Presses are only counted from the moment the slide itself starts.
+  return { index, phase, step: 0, visit, changedAt: now + lead * 1000, lead };
 };
 
 export const initialState = (slides: SlideKind[]) => enter(slides, 0, 0, -Infinity);
 
-export function reducer(state: EngineState, event: EngineEvent, slides: SlideKind[]): EngineState {
+/** `leads` holds, for each slide, how long the transition into it keeps it waiting. */
+export function reducer(state: EngineState, event: EngineEvent, slides: SlideKind[], leads: number[] = []): EngineState {
   const { now } = event;
   const steps = STEPS[slides[state.index]];
   const visit = state.visit + 1;
-  const forward = () => (state.index < slides.length - 1 ? enter(slides, state.index + 1, visit, now) : state);
+  const forward = () => (state.index < slides.length - 1 ? enter(slides, state.index + 1, visit, now, leads[state.index + 1]) : state);
   const advance = (last: number): EngineState => {
     const step = state.step + 1;
     return { ...state, step, phase: step < last ? "revealing" : "done", changedAt: now };
