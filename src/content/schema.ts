@@ -13,6 +13,9 @@ const entry = z.strictObject({ label: z.string(), value: z.number() });
 
 const side = z.strictObject({ label: z.string(), value: z.number().nonnegative() });
 
+/** Cut-outs with a see-through background, standing behind the bar of their side. */
+const team = side.extend({ photos: z.array(z.string()).min(1).max(4).optional() });
+
 const slideSchema = z.discriminatedUnion("type", [
   z.strictObject({ ...base, type: z.literal("intro"), title: z.string(), subtitle: z.string(), startLabel: z.string() }),
   z.strictObject({
@@ -65,12 +68,12 @@ const slideSchema = z.discriminatedUnion("type", [
   z.strictObject({
     ...base, type: z.literal("calendar"),
     picture: z.string().optional(), doorSound: z.string().optional(),
-    /** Behind the doors for 18 to 31 December, in that order. */
+    /** Behind the doors for 17 to 31 December, in that order. */
     doors: z.array(z.strictObject({
       media: z.string(), alt: z.string().optional(), hasSound: z.boolean().optional(), fit: z.enum(["cover", "contain"]).optional(),
       /** Seconds into the video. */
       start: z.number().nonnegative().optional(), end: z.number().positive().optional(),
-    }).refine((d) => d.end === undefined || d.end > (d.start ?? 0), { path: ["end"], message: "must be later than start" })).length(14),
+    }).refine((d) => d.end === undefined || d.end > (d.start ?? 0), { path: ["end"], message: "must be later than start" })).length(15),
   }),
   z.strictObject({
     ...base, type: z.literal("bars"),
@@ -88,7 +91,7 @@ const slideSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({
     ...base, type: z.literal("vs"),
-    title: z.string(), left: side, right: side, caption: z.string().optional(),
+    title: z.string(), left: team, right: team, caption: z.string().optional(),
   }).refine((v) => v.left.value + v.right.value > 0, {
     path: ["left", "value"], message: "at least one side must be above 0",
   }),

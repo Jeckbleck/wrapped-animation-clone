@@ -1,14 +1,14 @@
 // Every volume in the show, from 0 (silent) to 1 (full). Changes are heard as soon as you save while "npm run dev" is running.
 
 /** The songs. */
-export const MUSIC = 0.007;
+export const MUSIC = 0.01;
 /** What is left of the songs while a video plays its own sound: 0.15 is 15% of MUSIC. */
 export const MUSIC_UNDER_VIDEO = 0.15;
 /** What is left of the slide 12 song while the room picks one on slide 13: 0.35 is 35% of MUSIC. */
 export const MUSIC_WHILE_CHOOSING = 0.35;
 
 /** Every video that has its sound on. */
-export const VIDEO = 0.05;
+export const VIDEO = 0.09;
 
 /** The camera on slide 15. */
 export const WHOOSH = 0.01;

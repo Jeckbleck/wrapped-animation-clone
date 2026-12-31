@@ -8,19 +8,6 @@
   "slide-22": {
     "transition": "morph"
   },
-  "slide-08": {
-    "backdrop": {
-      "shape": "arches",
-      "theme": "lime",
-      "bands": 40,
-      "warp": 37,
-      "softness": 64,
-      "calm": 100,
-      "trail": 68,
-      "grain": 29
-    },
-    "transition": "morph"
-  },
   "slide-14": {
     "backdrop": {
       "shape": "blades",
@@ -31,36 +18,6 @@
       "calm": 100,
       "trail": 68,
       "grain": 29
-    }
-  },
-  "slide-01": {
-    "backdrop": {
-      "shape": "light speed",
-      "theme": "lime",
-      "bands": 50,
-      "warp": 45,
-      "softness": 45,
-      "calm": 90,
-      "trail": 55,
-      "grain": 9
-    }
-  },
-  "slide-06": {
-    "backdrop": {
-      "shape": "frames",
-      "theme": "lime",
-      "bands": 50,
-      "warp": 45,
-      "softness": 45,
-      "calm": 90,
-      "trail": 55,
-      "grain": 35
-    },
-    "transition": "morph",
-    "light": {
-      "strength": 42,
-      "size": 33,
-      "spread": 7
     }
   },
   "slide-13": {
@@ -128,37 +85,6 @@
       "grain": 32
     }
   },
-  "slide-04": {
-    "backdrop": {
-      "shape": "edges",
-      "theme": "lime",
-      "bands": 50,
-      "warp": 45,
-      "softness": 45,
-      "calm": 150,
-      "trail": 55,
-      "grain": 35
-    },
-    "transition": "melt"
-  },
-  "slide-09": {
-    "backdrop": {
-      "shape": "arches",
-      "theme": "lime",
-      "bands": 53,
-      "warp": 37,
-      "softness": 64,
-      "calm": 100,
-      "trail": 68,
-      "grain": 29
-    },
-    "transition": "morph",
-    "light": {
-      "strength": 95,
-      "size": 10,
-      "spread": 10
-    }
-  },
   "slide-03": {
     "transition": "melt",
     "text": "#def45a"
@@ -178,35 +104,6 @@
       "strength": 76,
       "size": 20,
       "spread": 13
-    }
-  },
-  "slide-19": {
-    "backdrop": {
-      "shape": "terrain",
-      "theme": "lime",
-      "bands": 49,
-      "warp": 40,
-      "softness": 56,
-      "calm": 174,
-      "trail": 0,
-      "grain": 32
-    }
-  },
-  "slide-20": {
-    "backdrop": {
-      "shape": "terrain",
-      "theme": "lime",
-      "bands": 49,
-      "warp": 40,
-      "softness": 56,
-      "calm": 162,
-      "trail": 0,
-      "grain": 32
-    },
-    "light": {
-      "strength": 48,
-      "size": 34,
-      "spread": 8
     }
   },
   "slide-10": {
@@ -273,9 +170,39 @@
       "spread": 7
     }
   },
+  "slide-01": {
+    "backdrop": {
+      "shape": "light speed",
+      "theme": "lime",
+      "bands": 50,
+      "warp": 45,
+      "softness": 45,
+      "calm": 90,
+      "trail": 55,
+      "grain": 9
+    },
+    "title": {
+      "size": 86,
+      "lines": 99,
+      "y": -18,
+      "align": "center"
+    }
+  },
+  "slide-19": {
+    "backdrop": {
+      "shape": "swirl",
+      "theme": "lime",
+      "bands": 49,
+      "warp": 40,
+      "softness": 56,
+      "calm": 174,
+      "trail": 0,
+      "grain": 32
+    }
+  },
   "slide-18": {
     "backdrop": {
-      "shape": "terrain",
+      "shape": "swirl",
       "theme": "lime",
       "bands": 27,
       "warp": 40,
@@ -289,6 +216,85 @@
       "size": 91,
       "lines": 110,
       "weight": 850
+    }
+  },
+  "slide-20": {
+    "backdrop": {
+      "shape": "crescents",
+      "theme": "lime",
+      "bands": 49,
+      "warp": 40,
+      "softness": 56,
+      "calm": 162,
+      "trail": 0,
+      "grain": 32
+    },
+    "light": {
+      "strength": 48,
+      "size": 34,
+      "spread": 8
+    }
+  },
+  "slide-04": {
+    "backdrop": {
+      "shape": "prism",
+      "theme": "lime",
+      "bands": 50,
+      "warp": 45,
+      "softness": 45,
+      "calm": 150,
+      "trail": 55,
+      "grain": 35
+    },
+    "transition": "melt"
+  },
+  "slide-06": {
+    "backdrop": {
+      "shape": "frames",
+      "theme": "lime",
+      "bands": 50,
+      "warp": 45,
+      "softness": 45,
+      "calm": 129,
+      "trail": 55,
+      "grain": 35
+    },
+    "transition": "morph",
+    "light": {
+      "strength": 42,
+      "size": 33,
+      "spread": 7
+    }
+  },
+  "slide-08": {
+    "backdrop": {
+      "shape": "arches",
+      "theme": "violet",
+      "bands": 40,
+      "warp": 37,
+      "softness": 64,
+      "calm": 100,
+      "trail": 68,
+      "grain": 29
+    },
+    "transition": "morph"
+  },
+  "slide-09": {
+    "backdrop": {
+      "shape": "arches",
+      "theme": "violet",
+      "bands": 53,
+      "warp": 37,
+      "softness": 64,
+      "calm": 100,
+      "trail": 68,
+      "grain": 29
+    },
+    "transition": "morph",
+    "light": {
+      "strength": 95,
+      "size": 10,
+      "spread": 10
     }
   }
 }

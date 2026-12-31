@@ -13,11 +13,11 @@ export function useMusic(url: string | null, held: boolean, ducked: boolean, mut
   useEffect(() => {
     const resume = () => player.resume();
     const onVisibility = () => (document.hidden ? player.pause() : player.resume());
-    window.addEventListener("click", resume);
+    window.addEventListener("click", resume, true); // Early, because the progress bar keeps its clicks to itself.
     window.addEventListener("keydown", resume);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      window.removeEventListener("click", resume);
+      window.removeEventListener("click", resume, true);
       window.removeEventListener("keydown", resume);
       document.removeEventListener("visibilitychange", onVisibility);
       player.dispose();

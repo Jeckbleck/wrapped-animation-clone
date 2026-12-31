@@ -18,7 +18,7 @@ const SWING = 0.5;
 const GROW = DOOR_OPEN_MS / 1000 - SWING;
 /** Seconds from the start until the numbers appear, between two of them, and until the last door gets its own. Match theme.css. */
 const NUMBERS_FROM = 1.8;
-const NUMBER_EVERY = 0.08;
+const NUMBER_EVERY = 0.074;
 const STAMPED = 2.95;
 /** A second click on the last door within this time opens it early. */
 const INSIST_MS = 3000;

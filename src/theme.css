@@ -447,7 +447,7 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
   .record, .song-wave { animation: none; }
 }
 
-.vs { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 5cqw; padding: 13cqw 8cqw 12cqw; }
+.vs { isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 5cqw; padding: 13cqw 8cqw 12cqw; }
 .vs-pie {
   --turn: calc(var(--share) * 360deg);
   align-self: center;
@@ -459,18 +459,52 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
   background: conic-gradient(from calc(270deg - var(--turn) / 2), var(--left) var(--turn), var(--right) 0);
 }
 .vs-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6cqw; }
-.vs-side { min-width: 0; border-top: 3cqw solid var(--left); padding-top: 4cqw; transition: opacity 0.4s; }
-.vs-right { border-color: var(--right); text-align: right; }
-.vs-side.lost { opacity: 0.6; }
+.vs-left { --side: var(--left); }
+.vs-right { --side: var(--right); }
+.vs-side { position: relative; z-index: 0; min-width: 0; padding-top: 7cqw; transition: opacity 0.5s, filter 0.5s; }
+.vs-side::before { content: ""; position: absolute; inset: 0 0 auto; height: 3cqw; background: var(--side); }
+.vs-side.vs-right { text-align: right; }
+.vs-side.lost { opacity: 0.5; filter: grayscale(1); }
 .vs-count { font: 1000 calc(var(--size) * 1cqw) / 0.85 "Sofia Extra", sans-serif; font-variant-numeric: tabular-nums; }
 .vs-side .caption { margin-top: 2cqw; }
+
+/* Cut-out photos stand behind the bar of their side. They reach a little below its top edge, so floating never lifts them off it, and are cut off there. */
+.with-teams { gap: 4cqw; padding-bottom: 6cqw; }
+.with-teams .vs-sides { margin-top: 18cqw; }
+.vs-team { width: 44cqw; aspect-ratio: 44 / 42; clip-path: inset(-60% -60% 0); }
+.vs-side .vs-team { position: absolute; bottom: 100%; z-index: -1; }
+.vs-left .vs-team { left: -4cqw; }
+.vs-right .vs-team { right: -5cqw; }
+.vs-photo { position: absolute; bottom: -7%; animation: rise 0.8s calc(var(--nth, 0) * 0.16s + 0.35s) cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
+.vs-photo img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; animation: float 2.2s calc(var(--nth, 0) * -1.5s) ease-in-out infinite alternate; }
+@keyframes rise { from { transform: translateY(115%); } }
+@keyframes float { from { transform: translateY(0.5%); } to { transform: translateY(-2.5%); } }
+.vs-photo:nth-child(2) { --nth: 1; }
+.vs-photo:nth-child(3) { --nth: 2; }
+.of-1 .vs-photo { inset: 0 0 -7%; }
+.of-2 .vs-photo { width: 56%; height: 100%; }
+.of-2 .vs-photo:nth-child(2) { right: 0; }
+/* Two at the back, and the third in front of the first. */
+.of-3 .vs-photo:nth-child(1) { left: 0; width: 54%; height: 107%; }
+.of-3 .vs-photo:nth-child(2) { right: 0; width: 62%; height: 78%; }
+.of-3 .vs-photo:nth-child(3) { left: -4%; width: 62%; height: 50%; }
+/* Two at the back and two in front of them. */
+.of-4 .vs-photo:nth-child(1) { left: 0; width: 54%; height: 107%; }
+.of-4 .vs-photo:nth-child(2) { right: 0; width: 66%; height: 92%; }
+.of-4 .vs-photo:nth-child(3) { left: -2%; width: 52%; height: 52%; }
+.of-4 .vs-photo:nth-child(4) { right: -2%; width: 52%; height: 52%; }
+.vs-photo:nth-child(4) { --nth: 3; }
+
+.confetti { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.vs-side.won, .vs-caption { z-index: 2; }
+.vs-caption { position: relative; }
 
 /* The calendar is hung up as one picture, then cut into doors, then numbered. The times match CalendarSlide. */
 .wall { position: absolute; inset: 0; transform-origin: 50% 0; animation: thump 0.32s 2.9s ease-out; }
 @keyframes thump { 25% { translate: 0 1.6cqw; scale: 0.985; } 60% { translate: 0 -0.6cqw; } }
 .wall-whole { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; pointer-events: none; animation: cut 0.35s 1.55s ease-in-out forwards; }
 @keyframes cut { to { opacity: 0; } }
-.door-front b { transform-origin: 0 100%; animation: number 0.4s calc(var(--turn) * 0.08s + 1.8s) cubic-bezier(0.3, 1.7, 0.5, 1) backwards; }
+.door-front b { transform-origin: 0 100%; animation: number 0.4s calc(var(--turn) * 0.074s + 1.8s) cubic-bezier(0.3, 1.7, 0.5, 1) backwards; }
 @keyframes number { from { transform: scale(0); } }
 .door.last .door-front b { animation: stamp 0.2s 2.75s ease-in backwards; }
 @keyframes stamp { from { transform: scale(3); opacity: 0; } }

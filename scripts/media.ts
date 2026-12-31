@@ -63,8 +63,16 @@ async function convertThumb(input: string, output: string) {
   await sharp(input).resize({ width: 480, height: 600, fit: "cover" }).webp({ quality: 78 }).toFile(output);
 }
 
+/** Silence at the end, which would be a gap every time a song starts over. It is cut from the start of the reversed song. */
+const CUT_SILENT_END = "areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.2,areverse";
+
 async function convertAudio(input: string, output: string) {
-  await run("ffmpeg", ["-v", "error", "-y", "-i", input, "-map", "0:a:0", "-map_metadata", "-1", "-c:a", "aac", "-b:a", "192k", output]);
+  await run("ffmpeg", ["-v", "error", "-y", "-i", input, "-map", "0:a:0", "-map_metadata", "-1", "-af", CUT_SILENT_END, "-c:a", "aac", "-b:a", "192k", output]);
+}
+
+/** Whether part of a picture is see-through. Cut-outs are made for one slide and would look odd in the grid. */
+async function isCutOut(picture: string): Promise<boolean> {
+  return (await sharp(picture).metadata()).hasAlpha === true && !(await sharp(picture).stats()).isOpaque;
 }
 
 /** Skips files already converted. Writes to a temporary name, so a stopped run leaves nothing half-made. */
@@ -118,7 +126,7 @@ for (const input of originals()) {
     if (kind !== "audio") {
       const picture = path.join(OUTPUT, kind === "video" ? posterName(file) : output);
       changed = (await convert(picture, thumbName(file), convertThumb)) || changed;
-      if (path.dirname(input) !== COVERS) ready.push(file);
+      if (path.dirname(input) !== COVERS && !(await isCutOut(picture))) ready.push(file);
     }
     console.log(`${changed ? "converted " : "up to date"} ${shown}`);
   } catch (error) {

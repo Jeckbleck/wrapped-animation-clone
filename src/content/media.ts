@@ -72,6 +72,9 @@ export function mediaRefs(story: Story): MediaRef[] {
         if (cover) refs.push({ where, src: cover, kind: "image" });
       }
     }
+    else if (slide.type === "vs") {
+      for (const src of [...(slide.left.photos ?? []), ...(slide.right.photos ?? [])]) refs.push({ where, src, kind: "image" });
+    }
     else if (slide.type === "memory") refs.push({ where, src: slide.src, kind: slide.kind });
     else if ("image" in slide && slide.image) refs.push({ where, src: slide.image, kind: "image" });
   }

@@ -64,13 +64,15 @@ export const PACK_MS = 1800;
 export const GRID_MS = 2500;
 /** How long the grid takes to grow out of nothing. "next" is ignored until it fills the screen. */
 export const GRID_OPEN_MS = 1500;
-/** Each of the fourteen doors opens and closes again, apart from the last one, which ends the slide. */
-export const CALENDAR_STEPS = 27;
+/** Each of the fifteen doors opens and closes again, apart from the last one, which ends the slide. */
+export const CALENDAR_STEPS = 29;
 /** How long a door takes to swing open and its video to fill the screen, and to shrink back. */
 export const DOOR_OPEN_MS = 1200;
 export const DOOR_SHUT_MS = 600;
 /** How long the calendar takes to be hung up and numbered. "next" is ignored until then. */
 export const CALENDAR_IN_MS = 3050;
+/** How long the winner of a vs slide is shown at least. "next" is ignored until then. */
+export const VS_WON_MS = 1000;
 /** On odd steps the video of a door is open. */
 export const doorIsOpen = (step: number) => step % 2 === 1;
 const STEPS: Partial<Record<SlideKind, number>> = { top5: TOP5_STEPS, stack: STACK_STEPS, wordle: WORDLE_STEPS, grid: GRID_STEPS, cards: CARDS_STEPS };
@@ -84,7 +86,8 @@ export const GAMES: SlideKind[] = ["guess", "break", "scratch", "vote"];
 /** Their reveal starts as soon as the slide opens. A press finishes it early. */
 const REVEALS_ITSELF: SlideKind[] = ["bars"];
 
-const guard = (kind: SlideKind, step: number) => {
+const guard = (kind: SlideKind, step: number, phase: Phase) => {
+  if (kind === "vs" && phase === "done") return VS_WON_MS;
   if (kind === "stack" && step === 0) return STACK_IN_MS;
   if (kind === "cards" && step === 0) return PACK_IN_MS;
   if (kind === "cards" && step === 1) return PACK_MS;
@@ -125,7 +128,7 @@ export function reducer(state: EngineState, event: EngineEvent, slides: SlideKin
 
   switch (event.type) {
     case "next": {
-      if (now - state.changedAt < guard(slides[state.index], state.step)) return state;
+      if (now - state.changedAt < guard(slides[state.index], state.step, state.phase)) return state;
       if (state.phase === "done") return leave();
       if (GAMES.includes(slides[state.index])) return state;
       if (steps) return advance(steps);

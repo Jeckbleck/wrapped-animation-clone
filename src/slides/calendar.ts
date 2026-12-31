@@ -1,7 +1,7 @@
-export const DOORS = 14;
+export const DOORS = 15;
 export const LAST = DOORS - 1;
 /** The date on the first door, so the last one is New Year's Eve. */
-export const FIRST_DAY = 18;
+export const FIRST_DAY = 17;
 
 /** In hundredths of the stage's width, which makes the stage 177.8 high. */
 export type Box = { x: number; y: number; width: number; height: number };
@@ -14,14 +14,14 @@ const GAP = 2;
 const WIDTH = (100 - 2 * SIDE - 2 * GAP) / 3;
 const HEIGHT = (STAGE_HEIGHT - TOP - BOTTOM - 5 * GAP) / 6;
 
-/** The door in each place, row by row. Christmas Eve is two places wide, and the last one two by two. */
+/** The door in each place, row by row. The last one is two by two. */
 const WALL = [
-  [4, 9, 1],
-  [7, 0, 11],
-  [LAST, LAST, 3],
-  [LAST, LAST, 10],
-  [12, 6, 6],
-  [2, 8, 5],
+  [5, 10, 2],
+  [8, 1, 12],
+  [LAST, LAST, 4],
+  [LAST, LAST, 11],
+  [13, 7, 0],
+  [3, 9, 6],
 ];
 
 /** Where each door stands on the wall. */

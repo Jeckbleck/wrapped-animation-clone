@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CALENDAR_IN_MS, CALENDAR_STEPS, DOOR_OPEN_MS, DOOR_SHUT_MS, GRID_MS, GRID_OPEN_MS, GRID_SCATTER, GUARD_MS, PACK_IN_MS, PACK_MS, STACK_IN_MS, TOP5_STEPS, initialState, kindOf, reducer, type EngineState, type Phase, type SlideKind } from "./state.ts";
+import { CALENDAR_IN_MS, CALENDAR_STEPS, DOOR_OPEN_MS, DOOR_SHUT_MS, GRID_MS, GRID_OPEN_MS, GRID_SCATTER, GUARD_MS, PACK_IN_MS, PACK_MS, STACK_IN_MS, TOP5_STEPS, VS_WON_MS, initialState, kindOf, reducer, type EngineState, type Phase, type SlideKind } from "./state.ts";
 
 const run = (slides: SlideKind[]) => {
   let now = 0;
@@ -19,6 +19,13 @@ describe("tap-to-reveal slides", () => {
     expect(s.send("next")).toEqual([0, "revealing"]);
     expect(s.send("next")).toEqual([0, "done"]);
     expect(s.send("next")).toEqual([1, "done"]);
+  });
+  it("does not leave a vs slide before its winner is shown", () => {
+    const s = run(["vs", "memory"]);
+    s.send("next");
+    expect(s.send("finish", 5000)).toEqual([0, "done"]);
+    expect(s.send("next", VS_WON_MS - 1)).toEqual([0, "done"]);
+    expect(s.send("next", 1)).toEqual([1, "done"]);
   });
   it("ignores a second press inside the guard window", () => {
     const s = run(["race", "memory"]);
@@ -154,7 +161,7 @@ describe("grid of pictures", () => {
 describe("advent calendar", () => {
   it("opens and shuts thirteen doors, then ends on the last one", () => {
     const s = run(["calendar", "basic"]);
-    for (let door = 1; door <= 13; door++) {
+    for (let door = 1; door <= 14; door++) {
       s.send("next", DOOR_SHUT_MS);
       expect(s.step()).toBe(door * 2 - 1);
       s.send("next", DOOR_OPEN_MS - 1);

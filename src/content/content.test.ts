@@ -70,9 +70,9 @@ describe("parseStory", () => {
     const s = parseStory(story({ id: "t", type: "top5", layout: "stack", theme: "ink", title: "t", cardSound: "flip.mp3", entries }));
     expect(mediaRefs(s)).toEqual([{ where: 'slide "t"', src: "flip.mp3", kind: "audio" }]);
   });
-  it("needs fourteen doors in a calendar, and lists their files", () => {
+  it("needs fifteen doors in a calendar, and lists their files", () => {
     const calendar = (doors: unknown[]) => story({ id: "c", type: "calendar", theme: "ink", picture: "p.jpg", doors });
-    const doors = Array.from({ length: 14 }, () => ({ media: "a.mp4" }));
+    const doors = Array.from({ length: 15 }, () => ({ media: "a.mp4" }));
     expect(mediaRefs(parseStory(calendar(doors))).map((ref) => ref.kind)).toEqual(["image", ...doors.map(() => "video")]);
     expect(() => parseStory(calendar(doors.slice(1)))).toThrow(/"c".*doors/);
     expect(() => parseStory(calendar([...doors.slice(1), { media: "a.mp4", start: 9, end: 5 }]))).toThrow(/"c".*later than start/);
@@ -92,6 +92,11 @@ describe("parseStory", () => {
   it("rejects a vs slide with nothing to compare", () => {
     const vs = { id: "v", type: "vs", theme: "ink", title: "t", left: { label: "a", value: 0 }, right: { label: "b", value: 0 } };
     expect(() => parseStory(story(vs))).toThrow(/"v".*above 0/);
+  });
+  it("lists the photos of both sides of a vs slide, four at most", () => {
+    const vs = (photos: string[]) => story({ id: "v", type: "vs", theme: "ink", title: "t", left: { label: "a", value: 1, photos: ["a.png"] }, right: { label: "b", value: 2, photos } });
+    expect(mediaRefs(parseStory(vs(["b.png", "c.png"]))).map((ref) => ref.src)).toEqual(["a.png", "b.png", "c.png"]);
+    expect(() => parseStory(vs(["1.png", "2.png", "3.png", "4.png", "5.png"]))).toThrow(/"v".*photos/);
   });
   it("requires exactly five race entries", () => {
     const race = { id: "r", type: "race", theme: "ink", title: "t", entries: [{ label: "a", value: 1 }] };
