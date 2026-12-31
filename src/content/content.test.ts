@@ -41,12 +41,21 @@ describe("parseStory", () => {
     expect(() => parseStory(story(top))).toThrow(/title/);
     expect(parseStory(story({ ...top, layout: "grid" })).slides).toHaveLength(1);
   });
+  it("takes either one picture or a carousel", () => {
+    const basic = (extra: object) => story({ id: "b", type: "basic", theme: "ink", title: "t", ...extra });
+    expect(() => parseStory(basic({ pictures: ["a.jpg"] }))).not.toThrow();
+    expect(() => parseStory(basic({ pictures: ["a.jpg"], media: "b.jpg" }))).toThrow(/"b".*pictures/);
+    expect(() => parseStory(basic({ fill: true, text: "", media: "" }))).not.toThrow();
+    expect(() => parseStory(basic({ fill: true, text: "more" }))).toThrow(/"b".*fill/);
+    expect(() => parseStory(basic({ pictures: [] }))).toThrow(/"b".*pictures/);
+  });
   it("requires eight character cards with four fields each", () => {
     const field = { label: "a", value: "1" };
     const card = { name: "A", tag: "t", number: "1", fields: [field, field, field, field] };
     const cards = (entries: unknown[]) => story({ id: "c", type: "cards", theme: "ink", title: "t", brand: "b", entries });
     const eight = Array.from({ length: 8 }, () => card);
     expect(parseStory(cards(eight)).slides).toHaveLength(1);
+    expect(() => parseStory(story({ id: "c", type: "cards", theme: "ink", title: "t", rankingTitle: "r", brand: "b", entries: eight }))).not.toThrow();
     expect(() => parseStory(cards(eight.slice(1)))).toThrow(/entries/);
     expect(() => parseStory(cards([...eight.slice(1), { ...card, fields: [field] }]))).toThrow(/"c".*fields/);
   });
@@ -60,6 +69,13 @@ describe("parseStory", () => {
     const entries = Array.from({ length: 5 }, () => ({ label: "a" }));
     const s = parseStory(story({ id: "t", type: "top5", layout: "stack", theme: "ink", title: "t", cardSound: "flip.mp3", entries }));
     expect(mediaRefs(s)).toEqual([{ where: 'slide "t"', src: "flip.mp3", kind: "audio" }]);
+  });
+  it("needs fourteen doors in a calendar, and lists their files", () => {
+    const calendar = (doors: unknown[]) => story({ id: "c", type: "calendar", theme: "ink", picture: "p.jpg", doors });
+    const doors = Array.from({ length: 14 }, () => ({ media: "a.mp4" }));
+    expect(mediaRefs(parseStory(calendar(doors))).map((ref) => ref.kind)).toEqual(["image", ...doors.map(() => "video")]);
+    expect(() => parseStory(calendar(doors.slice(1)))).toThrow(/"c".*doors/);
+    expect(() => parseStory(calendar([...doors.slice(1), { media: "a.mp4", start: 9, end: 5 }]))).toThrow(/"c".*later than start/);
   });
   it("needs three songs in a vote, and a later slide to play until", () => {
     const vote = (playUntil: string, count = 3) => ({
@@ -128,6 +144,7 @@ describe("media names", () => {
       { ...stat, image: "a.png", music: "s.mp3" },
       photo,
       { id: "text", type: "basic", theme: "ink", title: "t", media: "c.MP4" },
+      { id: "ring", type: "basic", theme: "ink", title: "t", pictures: ["e.jpg", "f.mov"] },
       { id: "clip", type: "video", theme: "ink", src: "d.mov", alt: "d" },
       { id: "top", type: "top5", theme: "ink", title: "t", entries },
       { id: "people", type: "cards", theme: "ink", title: "t", brand: "b", entries: Array.from({ length: 8 }, (_, i) => ({
@@ -139,6 +156,8 @@ describe("media names", () => {
       { where: 'slide "late"', src: "a.png", kind: "image" },
       { where: 'slide "beach"', src: "IMG_2041.HEIC", kind: "image" },
       { where: 'slide "text"', src: "c.MP4", kind: "video" },
+      { where: 'slide "ring"', src: "e.jpg", kind: "image" },
+      { where: 'slide "ring"', src: "f.mov", kind: "video" },
       { where: 'slide "clip"', src: "d.mov", kind: "video" },
       { where: 'slide "top"', src: "a.jpg", kind: "image" },
       { where: 'slide "top"', src: "b.mov", kind: "video" },

@@ -16,7 +16,7 @@
 .edit button:hover:enabled:not([aria-pressed="true"], .edit-colour) { background: #443f59; }
 .edit button[aria-pressed="true"] { background: #f8f3e6; color: #14131c; }
 .edit button:focus-visible, .edit input:focus-visible { outline: 2px solid #d8f03c; outline-offset: 2px; }
-.edit label { display: grid; grid-template-columns: 88px 1fr 30px; align-items: center; gap: 10px; }
+.edit label { display: grid; grid-template-columns: 96px 1fr 34px; align-items: center; gap: 10px; }
 .edit input { width: 100%; accent-color: #d8f03c; }
 .edit output { text-align: right; font-variant-numeric: tabular-nums; color: #c9c2d6; }
 .edit footer { position: sticky; bottom: -20px; margin: auto -20px -20px; padding: 14px 20px 18px; display: grid; gap: 8px; background: #191722; border-top: 1px solid #302c40; }

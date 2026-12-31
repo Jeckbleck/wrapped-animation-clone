@@ -39,6 +39,15 @@ export type Setting = keyof typeof DEFAULTS;
 /** Where a slider ends. Above 100, calm takes away more and more of the pattern itself. */
 export const MOST: Record<Setting, number> = { bands: 100, warp: 100, softness: 100, calm: 200, trail: 100, grain: 100 };
 
+/** How the title is set. Size, lines and small are percentages of the slide's own design, letters are hundredths of the letter size. */
+export const TITLE = { size: 100, lines: 100, letters: 0, weight: 900, tilt: 0, x: 0, y: 0, small: 100 };
+export type TitleSetting = keyof typeof TITLE;
+/** Where each slider starts and ends. x and y are hundredths of the slide. */
+export const TITLE_RANGE: Record<TitleSetting, [number, number]> = {
+  size: [40, 200], lines: [70, 180], letters: [-6, 30], weight: [300, 1000], tilt: [-45, 45], x: [-50, 50], y: [-80, 80], small: [50, 200],
+};
+export const ALIGNMENTS = ["left", "center", "right"] as const;
+
 const percent = z.number().min(0).max(100);
 const backdropSchema = z.strictObject({
   shape: z.enum(SHAPE_NAMES),
@@ -56,12 +65,23 @@ function splitGlow(raw: unknown) {
   if (glow === undefined) return { ...look, light: { ...LIGHT, ...colour } };
   return { ...look, light: { strength: Math.min(100, glow * 2), size: Math.round(20 + glow * 0.6), spread: Math.round(glow / 3), ...colour } };
 }
+const within = (name: TitleSetting) => z.number().min(TITLE_RANGE[name][0]).max(TITLE_RANGE[name][1]).optional();
+const titleSchema = z.strictObject({
+  size: within("size"), lines: within("lines"), letters: within("letters"), weight: within("weight"),
+  tilt: within("tilt"), x: within("x"), y: within("y"),
+  /** Size of the smaller text under the title. */
+  small: within("small"),
+  align: z.enum(ALIGNMENTS).optional(),
+  italic: z.boolean().optional(),
+  caps: z.boolean().optional(),
+});
 const looksSchema = z.record(z.string(), z.preprocess(splitGlow, z.strictObject({
   backdrop: backdropSchema.optional(),
   /** How this slide arrives. */
   transition: z.preprocess((name) => RENAMED[name as string] ?? name, z.enum(TRANSITION_NAMES).optional()),
   /** Colour of the text. Without one it matches the backdrop, or the video or photo behind it. */
   text: colour.optional(),
+  title: titleSchema.optional(),
   light: z.strictObject({
     /** 0 is off. */
     strength: percent,
@@ -75,6 +95,7 @@ const looksSchema = z.record(z.string(), z.preprocess(splitGlow, z.strictObject(
 })));
 
 export type Backdrop = z.infer<typeof backdropSchema>;
+export type TitleLook = z.infer<typeof titleSchema>;
 export type Looks = z.infer<typeof looksSchema>;
 export type Look = Looks[string];
 
@@ -92,8 +113,8 @@ export function parseLooks(raw: unknown): Looks {
 export const unusedLooks = (looks: Looks, slides: Slide[]) =>
   Object.keys(looks).filter((id) => !slides.some((slide) => slide.id === id));
 
-/** The picture grid opens in its own way, so it always arrives plainly. */
-export const hasOwnOpening = (slide: Slide) => slide.type === "top5" && slide.layout === "grid";
+/** The picture grid and the calendar open in their own way, so they always arrive plainly. */
+export const hasOwnOpening = (slide: Slide) => slide.type === "calendar" || (slide.type === "top5" && slide.layout === "grid");
 /** A photo or video covers the whole slide, so a backdrop would never be seen. */
 export const isCovered = (slide: Slide) => slide.type === "video" || slide.type === "memory";
 
@@ -103,7 +124,7 @@ export const transitionOf = (looks: Looks, slide: Slide): Transition =>
 
 /** Whether the slide shows pictures that are lit from behind. */
 export const hasLitPictures = (slide: Slide) =>
-  slide.type === "cards" || slide.type === "vote" || (slide.type === "basic" && !!slide.media) || (slide.type === "stat" && !!slide.image) ||
+  slide.type === "cards" || slide.type === "vote" || (slide.type === "basic" && !!(slide.media || slide.pictures)) || (slide.type === "stat" && !!slide.image) ||
   (slide.type === "top5" && (slide.layout === "stack" || slide.layout === "grid"));
 
 /** The slide's own colours, as CSS variables that replace the ones in theme.css. */
@@ -112,6 +133,31 @@ export function coloursOf({ text, light }: Look, onDark: boolean): Record<string
     ...(text && { "--title": text, "--body": onDark ? `color-mix(in oklab, ${text} 60%, #fff)` : text }),
     ...(light && { "--light": light.strength / 100, "--light-size": `${light.size * 0.18}cqw`, "--light-spread": `${light.spread * 0.06}cqw` }),
     ...(light?.colour && { "--glow-a": light.colour, "--glow-b": `color-mix(in oklab, ${light.colour} 75%, #fff)` }),
+  };
+}
+
+/** Whether the slide shows a title, and smaller text under it. */
+export const hasTitle = (slide: Slide) =>
+  slide.type === "stat" || (slide.type === "video" ? !!slide.text : slide.type === "memory" ? !!slide.caption : "title" in slide && !!slide.title && !(slide.type === "top5" && slide.layout === "grid"));
+export const hasSmallText = (slide: Slide) =>
+  slide.type === "intro" || slide.type === "vote" || slide.type === "stat" || slide.type === "vs" || ((slide.type === "basic" || slide.type === "bars") && !!slide.text);
+
+const JUSTIFY = { left: "flex-start", center: "center", right: "flex-end" } as const;
+/** The title's settings, as CSS variables. Anything not set keeps the slide's own design. */
+export function titleStyle({ size = TITLE.size, lines, letters, weight, tilt, x = 0, y = 0, small, align, italic, caps }: TitleLook): Record<string, string | number> {
+  // Moving is scaled along with the text, so that is taken out again.
+  const move = (value: number, unit: string) => `${(value * 100) / size}${unit}`;
+  return {
+    ...(size !== TITLE.size && { "--title-size": size / 100 }),
+    ...(lines !== undefined && { "--title-lines": lines / 100 }),
+    ...(letters !== undefined && { "--title-letters": `${letters / 100}em` }),
+    ...(weight !== undefined && { "--title-weight": weight }),
+    ...(tilt !== undefined && { "--title-tilt": `${tilt}deg` }),
+    ...((x !== 0 || y !== 0) && { "--title-move": `${move(x, "cqw")} ${move(y, "cqh")}` }),
+    ...(small !== undefined && { "--small-size": small / 100 }),
+    ...(align && { "--title-align": align, "--title-justify": JUSTIFY[align] }),
+    ...(italic && { "--title-style": "italic" }),
+    ...(caps && { "--title-case": "uppercase" }),
   };
 }
 

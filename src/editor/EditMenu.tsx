@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
-  DEFAULTS, LIGHT, MOST, hasLitPictures, hasOwnOpening, isCovered, PALETTE_NAMES, SHAPE_NAMES, TRANSITION_NAMES,
-  type Backdrop, type LightSetting, type Look, type Looks, type Setting,
+  ALIGNMENTS, DEFAULTS, hasSmallText, hasTitle, LIGHT, MOST, hasLitPictures, hasOwnOpening, isCovered, PALETTE_NAMES, SHAPE_NAMES, TITLE, TITLE_RANGE, TRANSITION_NAMES,
+  type Backdrop, type LightSetting, type Look, type Looks, type Setting, type TitleLook, type TitleSetting,
 } from "../backdrop/look.ts";
 import type { Slide } from "../content/schema.ts";
 import "./editor.css";
@@ -13,6 +13,9 @@ const LABELS: Record<Setting, string> = {
 const TEXT_COLOURS = ["#ffffff", "#ffb09a", "#ffd75e", "#def45a", "#8ff0c8", "#8fd8ff", "#c9b8ff", "#ff9fd0"];
 const GLOW_COLOURS = ["#ffffff", "#ff6a4d", "#ffb13d", "#b4e234", "#1fc79a", "#2f8bff", "#6a3cff", "#ff4a9c"];
 const LIGHT_LABELS: Record<LightSetting, string> = { strength: "Strength", size: "Size", spread: "Spread" };
+const TITLE_LABELS: Record<TitleSetting, string> = {
+  size: "Size", lines: "Line spacing", letters: "Letter spacing", weight: "Thickness", tilt: "Tilt", x: "Left, right", y: "Up, down", small: "Small text",
+};
 const capital = (name: string) => name[0].toUpperCase() + name.slice(1);
 
 type Props = { slides: Slide[]; index: number; looks: Looks; saved: Looks; onChange: (looks: Looks) => void; onSaved: (looks: Looks) => void };
@@ -40,11 +43,16 @@ export default function EditMenu({ slides, index, looks, saved, onChange, onSave
     if (!next.backdrop) delete next.backdrop;
     if (!next.transition || next.transition === "plain") delete next.transition;
     if (!next.text) delete next.text;
+    if (!next.title || !Object.keys(next.title).length) delete next.title;
     if (!next.light || JSON.stringify(next.light) === JSON.stringify(LIGHT)) delete next.light;
     onChange(Object.keys(next).length ? { ...others, [slide.id]: next } : others);
   };
   const { colour: lightColour, ...lit } = { ...LIGHT, ...look.light };
   const shine = (part: Partial<Record<LightSetting, number>>) => update({ light: { ...lit, ...part, ...(lightColour && { colour: lightColour }) } });
+  /** Leaves out whatever is as designed. */
+  const typeset = (part: TitleLook) =>
+    update({ title: Object.fromEntries(Object.entries({ ...look.title, ...part }).filter(([name, value]) => value !== undefined && value !== false && value !== TITLE[name as TitleSetting])) });
+  const titled = slides.slice(0, index).findLastIndex(hasTitle);
   const paint = (part: Partial<Backdrop>) => {
     const next = { ...(backdrop ?? last), ...part };
     setLast(next);
@@ -67,7 +75,7 @@ export default function EditMenu({ slides, index, looks, saved, onChange, onSave
   };
 
   const covered = isCovered(slide);
-  const fixed = index === 0 ? "The show starts here, so nothing leads into it." : hasOwnOpening(slide) ? "The picture grid has its own opening." : null;
+  const fixed = index === 0 ? "The show starts here, so nothing leads into it." : hasOwnOpening(slide) ? "This slide has its own opening." : null;
   return (
     <aside className="edit">
       <header>
@@ -84,6 +92,39 @@ export default function EditMenu({ slides, index, looks, saved, onChange, onSave
             ))}
           </div>
         )}
+      </fieldset>
+
+      {hasTitle(slide) && (
+        <fieldset>
+          <legend>Title</legend>
+          <div className="edit-row">
+            {ALIGNMENTS.map((name) => (
+              <button key={name} aria-pressed={(look.title?.align ?? "left") === name} onClick={() => typeset({ align: name === "left" ? undefined : name })}>{capital(name)}</button>
+            ))}
+            <button aria-pressed={!!look.title?.italic} onClick={() => typeset({ italic: !look.title?.italic })}>Italic</button>
+            <button aria-pressed={!!look.title?.caps} onClick={() => typeset({ caps: !look.title?.caps })}>Capitals</button>
+          </div>
+          {(Object.keys(TITLE) as TitleSetting[]).filter((name) => name !== "small" || hasSmallText(slide)).map((name) => (
+            <label key={name}>
+              <span>{TITLE_LABELS[name]}</span>
+              <input
+                type="range" min={TITLE_RANGE[name][0]} max={TITLE_RANGE[name][1]} step={name === "weight" ? 50 : 1} value={look.title?.[name] ?? TITLE[name]}
+                onChange={(event) => typeset({ [name]: Number(event.target.value) })}
+                onPointerUp={(event) => event.currentTarget.blur()}
+              />
+              <output>{look.title?.[name] ?? TITLE[name]}</output>
+            </label>
+          ))}
+          <div className="edit-row">
+            {titled >= 0 && <button onClick={() => update({ title: looks[slides[titled].id]?.title })}>Same as slide {titled + 1}</button>}
+            <button onClick={() => update({ title: undefined })}>Reset title</button>
+          </div>
+        </fieldset>
+      )}
+
+      <fieldset>
+        <legend>Text colour</legend>
+        <Colours match={covered ? `Match ${slide.type === "video" ? "video" : "picture"}` : "Match background"} colours={TEXT_COLOURS} chosen={look.text} onChange={(text) => update({ text })} />
       </fieldset>
 
       <fieldset>
@@ -127,11 +168,6 @@ export default function EditMenu({ slides, index, looks, saved, onChange, onSave
           </fieldset>
         </>
       )}
-
-      <fieldset>
-        <legend>Text colour</legend>
-        <Colours match={covered ? `Match ${slide.type === "video" ? "video" : "picture"}` : "Match background"} colours={TEXT_COLOURS} chosen={look.text} onChange={(text) => update({ text })} />
-      </fieldset>
 
       {hasLitPictures(slide) && (
         <fieldset>

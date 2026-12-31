@@ -3,7 +3,7 @@ import { mediaKind, mediaUrl } from "../content/media.ts";
 import { Clip } from "./Clip.tsx";
 import { still, useRatio } from "./useRatio.ts";
 
-type Props = { src: string; alt?: string; hasSound?: boolean; onEnded?: () => void };
+type Props = { src: string; alt?: string; hasSound?: boolean; start?: number; end?: number; onEnded?: () => void };
 
 /** A photo or video, whichever the file is. */
 export function Media({ className, ...media }: Props & { className: string }) {

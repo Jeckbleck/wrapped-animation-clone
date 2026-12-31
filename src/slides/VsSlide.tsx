@@ -1,6 +1,9 @@
 import { animate, motion } from "motion/react";
 import { useEffect, useRef, type CSSProperties } from "react";
+import { climb, fanfare } from "../audio/climb.ts";
+import { PIE } from "../audio/volumes.ts";
 import type { SlideOf } from "../content/schema.ts";
+import { usePlayback } from "../engine/playback.ts";
 import type { Phase } from "../engine/state.ts";
 import { decimalsOf, formatNumber } from "./number.ts";
 import { vsAt } from "./vs.ts";
@@ -16,6 +19,10 @@ export function VsSlide({ slide, phase, onFinish }: Props) {
   const finish = useRef(onFinish);
   finish.current = onFinish;
 
+  const { muted } = usePlayback();
+  const quiet = useRef(muted);
+  quiet.current = muted;
+
   const decimals = Math.max(decimalsOf(left.value), decimalsOf(right.value));
   const format = (value: number) => formatNumber(value, decimals);
 
@@ -24,11 +31,13 @@ export function VsSlide({ slide, phase, onFinish }: Props) {
     const elements = [pie.current, counts.left.current, counts.right.current] as const;
     const [chart, leftCount, rightCount] = elements;
     if (phase !== "revealing" || !chart || !leftCount || !rightCount) return;
+    const tick = climb(PIE);
     const count = animate(0, 1, {
       duration: COUNT_SECONDS,
       ease: "linear",
       onUpdate: (t) => {
         const now = vsAt(left.value, right.value, t);
+        if (t > 0 && !quiet.current) tick(Math.max(now.left, now.right) / Math.max(left.value, right.value), now.left > now.right ? 0 : 1);
         chart.style.setProperty("--share", String(now.share));
         leftCount.textContent = format(now.left);
         rightCount.textContent = format(now.right);
@@ -36,6 +45,10 @@ export function VsSlide({ slide, phase, onFinish }: Props) {
       onComplete: () => finish.current(),
     });
     return () => count.stop();
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "done" && !quiet.current) fanfare(PIE);
   }, [phase]);
 
   const share = vsAt(left.value, right.value, phase === "done" ? 1 : 0).share;

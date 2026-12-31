@@ -21,6 +21,13 @@ describe("songFor", () => {
     expect(at(1, 0, "revealing").src).toBe("b.mp3");
     expect([2, 3, 5, 6].map((i) => at(i).src)).toEqual(["b.mp3", "b.mp3", "b.mp3", null]);
   });
+  it("keeps the song from before the vote going until one is picked, unless the vote has its own", () => {
+    const [, vote, ...rest] = slides;
+    const from = (own?: string) => songFor([basic("before", "old.mp3"), { ...vote, music: own }, ...rest], { index: 1, step: 0, phase: "setup" }, null);
+    expect(from()).toEqual({ src: "old.mp3", held: false, moment: "choosing" });
+    expect(from("own.mp3").src).toBe("own.mp3");
+    expect(at(1, 0, "revealing").moment).toBe("drop");
+  });
   it("prefers a slide's own song, and is silent when nobody voted", () => {
     expect(at(4).src).toBe("own.mp3");
     expect(songFor(slides, { index: 2, step: 0, phase: "done" }, null).src).toBeNull();

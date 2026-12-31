@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Slide } from "../content/schema.ts";
-import { backdropOf, coloursOf, DEFAULTS, FLAT, LIGHT, parseLooks, timing, TRANSITION_NAMES, TRANSITIONS, transitionOf, unusedLooks } from "./look.ts";
+import { backdropOf, coloursOf, DEFAULTS, FLAT, LIGHT, parseLooks, timing, titleStyle, TRANSITION_NAMES, TRANSITIONS, transitionOf, unusedLooks } from "./look.ts";
 
 const backdrop = { shape: "discs", theme: "coral", ...DEFAULTS } as const;
 const basic = { id: "a", type: "basic", theme: "ink", title: "t" } as Slide;
@@ -35,6 +35,13 @@ describe("look.json", () => {
     expect(parseLooks({ a: { glow: 50 } }).a.light).toEqual(LIGHT);
     expect(parseLooks({ a: { glow: 0, glowColour: "#ffffff" } }).a.light).toMatchObject({ strength: 0, colour: "#ffffff" });
     expect(parseLooks({ a: { glowColour: "#ffffff" } }).a.light).toEqual({ ...LIGHT, colour: "#ffffff" });
+  });
+  it("takes title settings within their limits, and changes nothing without any", () => {
+    const title = { size: 120, lines: 90, tilt: -8, align: "center", caps: true };
+    expect(parseLooks({ a: { title } }).a.title).toEqual(title);
+    expect(() => parseLooks({ a: { title: { size: 900 } } })).toThrow(/Slide "a": title.size/);
+    expect(titleStyle({})).toEqual({});
+    expect(titleStyle({ size: 200, x: 10 })).toEqual({ "--title-size": 2, "--title-move": "5cqw 0cqh" });
   });
   it("finds looks of slides that are gone", () => {
     expect(unusedLooks({ a: {}, old: {} }, [basic])).toEqual(["old"]);

@@ -33,6 +33,12 @@ const wrap = (words: string[], columns: number) => {
   return lines;
 };
 
+/** Of all rows together, in tiles. */
+export const heightOf = (lines: string[][]) => {
+  const rows = lines.flat().length;
+  return rows + (rows - 1) * TILE_GAP + (lines.length - 1) * ENTRY_GAP;
+};
+
 /** Breaks each entry into lines, between words only, so that the tiles come out as large as possible. */
 export function layOut(entries: string[], height: number): { lines: string[][]; tile: number } {
   const words = entries.map((entry) => entry.toLocaleUpperCase("bg").split(/\s+/).filter(Boolean));
@@ -41,9 +47,7 @@ export function layOut(entries: string[], height: number): { lines: string[][]; 
   let best = { lines: [] as string[][], tile: 0 };
   for (let columns = longest; columns <= widest; columns++) {
     const lines = words.map((w) => wrap(w, columns));
-    const rows = lines.flat().length;
-    const tall = rows + (rows - 1) * TILE_GAP + (entries.length - 1) * ENTRY_GAP;
-    const tile = Math.min(LARGEST, 1 / (columns + (columns - 1) * TILE_GAP), height / tall);
+    const tile = Math.min(LARGEST, 1 / (columns + (columns - 1) * TILE_GAP), height / heightOf(lines));
     if (tile > best.tile) best = { lines, tile };
   }
   return best;

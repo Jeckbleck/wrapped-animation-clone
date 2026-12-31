@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GRID_MS, GRID_OPEN_MS, GUARD_MS, PACK_IN_MS, PACK_MS, TOP5_STEPS, initialState, kindOf, reducer, type EngineState, type Phase, type SlideKind } from "./state.ts";
+import { CALENDAR_IN_MS, CALENDAR_STEPS, DOOR_OPEN_MS, DOOR_SHUT_MS, GRID_MS, GRID_OPEN_MS, GRID_SCATTER, GUARD_MS, PACK_IN_MS, PACK_MS, STACK_IN_MS, TOP5_STEPS, initialState, kindOf, reducer, type EngineState, type Phase, type SlideKind } from "./state.ts";
 
 const run = (slides: SlideKind[]) => {
   let now = 0;
@@ -90,6 +90,13 @@ describe("photo stack", () => {
   });
 });
 
+it("ignores presses while the photos of a stack are still flying in", () => {
+  const s = run(["basic", "stack"]);
+  s.send("next");
+  expect(s.send("next", STACK_IN_MS - 1)).toEqual([1, "setup"]);
+  expect(s.send("next", 1)).toEqual([1, "revealing"]);
+});
+
 describe("wordle", () => {
   it("turns over five rows one press at a time, then moves on", () => {
     const s = run(["wordle", "basic"]);
@@ -114,7 +121,7 @@ describe("grid of pictures", () => {
     expect(s.send("next", PACK_IN_MS - 1)).toEqual([1, "setup"]);
     expect(s.send("next", 1)).toEqual([1, "revealing"]);
   });
-  it("finds five moments, ignoring presses while the camera is on its way, then moves on", () => {
+  it("finds five moments, ignoring presses while the camera is on its way, then scatters and moves on", () => {
     const s = run(["grid", "basic"]);
     expect(s.at()).toEqual([0, "setup"]);
     s.send("next");
@@ -126,7 +133,55 @@ describe("grid of pictures", () => {
     }
     expect(s.at()).toEqual([0, "done"]);
     expect(s.send("next", GRID_MS - 1)).toEqual([0, "done"]);
-    expect(s.send("next", 1)).toEqual([1, "done"]);
+    expect(s.send("next", 1)).toEqual([0, "done"]);
+    expect(s.step()).toBe(GRID_SCATTER);
+    expect(s.send("finish", 1500)).toEqual([1, "done"]);
+  });
+  const atLast = (slides: SlideKind[]): EngineState => ({ ...initialState(slides), step: 5, phase: "done", changedAt: 0 });
+  it("scatters by itself when the last video ends, and a press at that moment does not cut it short", () => {
+    const slides: SlideKind[] = ["grid", "basic", "basic"];
+    const scattering = reducer(atLast(slides), { type: "ended", now: 9000 }, slides);
+    expect([scattering.index, scattering.step]).toEqual([0, GRID_SCATTER]);
+    expect(reducer(scattering, { type: "next", now: 9050 }, slides)).toBe(scattering);
+    expect(reducer(scattering, { type: "ended", now: 9900 }, slides)).toBe(scattering);
+    expect(reducer(scattering, { type: "next", now: 9900 }, slides).index).toBe(1);
+  });
+  it("keeps showing the last moment when there is no slide after it", () => {
+    expect(reducer(atLast(["grid"]), { type: "ended", now: 9000 }, ["grid"]).step).toBe(5);
+  });
+});
+
+describe("advent calendar", () => {
+  it("opens and shuts thirteen doors, then ends on the last one", () => {
+    const s = run(["calendar", "basic"]);
+    for (let door = 1; door <= 13; door++) {
+      s.send("next", DOOR_SHUT_MS);
+      expect(s.step()).toBe(door * 2 - 1);
+      s.send("next", DOOR_OPEN_MS - 1);
+      expect(s.step()).toBe(door * 2 - 1);
+      s.send("ended", 5000);
+      expect([s.step(), ...s.at()]).toEqual([door * 2, 0, "revealing"]);
+    }
+    expect(s.send("next", DOOR_SHUT_MS)).toEqual([0, "done"]);
+    expect(s.step()).toBe(CALENDAR_STEPS);
+    expect(s.send("ended", 5000)).toEqual([1, "done"]);
+  });
+  it("shuts the open door on back, and a double press does not leave the slide", () => {
+    const s = run(["basic", "calendar"]);
+    s.send("next");
+    s.send("next", CALENDAR_IN_MS - 1);
+    expect(s.step()).toBe(0);
+    s.send("next", 1);
+    s.send("back", 2000);
+    expect(s.step()).toBe(2);
+    expect(s.send("back", 100)).toEqual([1, "revealing"]);
+    expect(s.send("back", DOOR_SHUT_MS)).toEqual([0, "done"]);
+  });
+  it("can go straight to the last door, and stays there when it is the last slide", () => {
+    const s = run(["calendar"]);
+    expect(s.send("finish")).toEqual([0, "done"]);
+    expect(s.send("ended", 5000)).toEqual([0, "done"]);
+    expect(s.step()).toBe(CALENDAR_STEPS);
   });
 });
 
@@ -164,7 +219,7 @@ describe("kindOf", () => {
 });
 
 describe("fullscreen video", () => {
-  it("moves a stack or grid to its next entry when a video ends, but never off the slide", () => {
+  it("moves a stack or grid to its next entry when a video ends, but a stack never off the slide", () => {
     for (const kind of ["stack", "grid"] as const) {
       const slides: SlideKind[] = [kind, "basic"];
       let s = { ...initialState(slides), step: kind === "grid" ? 1 : 0, phase: "revealing" as Phase };
@@ -174,7 +229,7 @@ describe("fullscreen video", () => {
       // Left over from the entry that was just replaced.
       expect(ended(10_100).step).toBe(first + 1);
       for (let now = 20_000; now < 100_000; now += 10_000) ended(now);
-      expect([s.index, s.step, s.phase]).toEqual([0, 5, "done"]);
+      expect([s.index, s.step, s.phase]).toEqual([0, kind === "grid" ? GRID_SCATTER : 5, "done"]);
     }
   });
   it("waits for a song to be chosen, then moves on by itself", () => {

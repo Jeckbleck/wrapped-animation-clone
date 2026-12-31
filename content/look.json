@@ -21,30 +21,6 @@
     },
     "transition": "morph"
   },
-  "slide-11": {
-    "backdrop": {
-      "shape": "swirl",
-      "theme": "lime",
-      "bands": 53,
-      "warp": 37,
-      "softness": 64,
-      "calm": 100,
-      "trail": 68,
-      "grain": 29
-    }
-  },
-  "slide-12": {
-    "backdrop": {
-      "shape": "swirl",
-      "theme": "lime",
-      "bands": 53,
-      "warp": 37,
-      "softness": 64,
-      "calm": 100,
-      "trail": 68,
-      "grain": 29
-    }
-  },
   "slide-14": {
     "backdrop": {
       "shape": "blades",
@@ -55,42 +31,6 @@
       "calm": 100,
       "trail": 68,
       "grain": 29
-    }
-  },
-  "slide-17": {
-    "backdrop": {
-      "shape": "blocks",
-      "theme": "lime",
-      "bands": 66,
-      "warp": 72,
-      "softness": 24,
-      "calm": 100,
-      "trail": 0,
-      "grain": 32
-    }
-  },
-  "slide-18": {
-    "backdrop": {
-      "shape": "terrain",
-      "theme": "lime",
-      "bands": 27,
-      "warp": 40,
-      "softness": 73,
-      "calm": 0,
-      "trail": 0,
-      "grain": 32
-    }
-  },
-  "slide-19": {
-    "backdrop": {
-      "shape": "terrain",
-      "theme": "lime",
-      "bands": 49,
-      "warp": 40,
-      "softness": 56,
-      "calm": 100,
-      "trail": 0,
-      "grain": 32
     }
   },
   "slide-01": {
@@ -105,23 +45,6 @@
       "grain": 9
     }
   },
-  "slide-03": {
-    "transition": "melt",
-    "text": "#ffffff"
-  },
-  "slide-04": {
-    "backdrop": {
-      "shape": "edges",
-      "theme": "lime",
-      "bands": 50,
-      "warp": 45,
-      "softness": 45,
-      "calm": 100,
-      "trail": 55,
-      "grain": 35
-    },
-    "transition": "melt"
-  },
   "slide-06": {
     "backdrop": {
       "shape": "frames",
@@ -134,35 +57,11 @@
       "grain": 35
     },
     "transition": "morph",
-    "glow": 21
-  },
-  "slide-09": {
-    "backdrop": {
-      "shape": "arches",
-      "theme": "lime",
-      "bands": 53,
-      "warp": 37,
-      "softness": 64,
-      "calm": 100,
-      "trail": 68,
-      "grain": 29
-    },
-    "transition": "morph",
-    "glow": 24
-  },
-  "slide-10": {
-    "backdrop": {
-      "shape": "zigzag",
-      "theme": "lime",
-      "bands": 53,
-      "warp": 37,
-      "softness": 64,
-      "calm": 100,
-      "trail": 68,
-      "grain": 29
-    },
-    "transition": "fade",
-    "glow": 22
+    "light": {
+      "strength": 42,
+      "size": 33,
+      "spread": 7
+    }
   },
   "slide-13": {
     "backdrop": {
@@ -176,50 +75,15 @@
       "grain": 29
     },
     "transition": "melt",
-    "glow": 37
-  },
-  "slide-16": {
-    "backdrop": {
-      "shape": "blocks",
-      "theme": "lime",
-      "bands": 86,
-      "warp": 40,
-      "softness": 79,
-      "calm": 0,
-      "trail": 0,
-      "grain": 32
-    },
-    "glow": 20
-  },
-  "slide-20": {
-    "backdrop": {
-      "shape": "terrain",
-      "theme": "lime",
-      "bands": 49,
-      "warp": 40,
-      "softness": 56,
-      "calm": 100,
-      "trail": 0,
-      "grain": 32
-    },
-    "glow": 24
+    "light": {
+      "strength": 74,
+      "size": 42,
+      "spread": 12
+    }
   },
   "slide-21": {
     "transition": "morph",
     "text": "#ffffff"
-  },
-  "slide-07": {
-    "backdrop": {
-      "shape": "frames",
-      "theme": "lime",
-      "bands": 40,
-      "warp": 37,
-      "softness": 64,
-      "calm": 100,
-      "trail": 68,
-      "grain": 29
-    },
-    "glow": 38
   },
   "slide-15": {
     "backdrop": {
@@ -233,7 +97,198 @@
       "grain": 32
     },
     "text": "#ffffff",
-    "glow": 0,
-    "glowColour": "#ffffff"
+    "light": {
+      "strength": 0,
+      "size": 20,
+      "spread": 0,
+      "colour": "#ffffff"
+    }
+  },
+  "slide-12": {
+    "backdrop": {
+      "shape": "swirl",
+      "theme": "lime",
+      "bands": 53,
+      "warp": 37,
+      "softness": 64,
+      "calm": 145,
+      "trail": 68,
+      "grain": 29
+    }
+  },
+  "slide-17": {
+    "backdrop": {
+      "shape": "blocks",
+      "theme": "coral",
+      "bands": 66,
+      "warp": 72,
+      "softness": 24,
+      "calm": 168,
+      "trail": 0,
+      "grain": 32
+    }
+  },
+  "slide-04": {
+    "backdrop": {
+      "shape": "edges",
+      "theme": "lime",
+      "bands": 50,
+      "warp": 45,
+      "softness": 45,
+      "calm": 150,
+      "trail": 55,
+      "grain": 35
+    },
+    "transition": "melt"
+  },
+  "slide-09": {
+    "backdrop": {
+      "shape": "arches",
+      "theme": "lime",
+      "bands": 53,
+      "warp": 37,
+      "softness": 64,
+      "calm": 100,
+      "trail": 68,
+      "grain": 29
+    },
+    "transition": "morph",
+    "light": {
+      "strength": 95,
+      "size": 10,
+      "spread": 10
+    }
+  },
+  "slide-03": {
+    "transition": "melt",
+    "text": "#def45a"
+  },
+  "slide-07": {
+    "backdrop": {
+      "shape": "frames",
+      "theme": "lime",
+      "bands": 40,
+      "warp": 37,
+      "softness": 64,
+      "calm": 160,
+      "trail": 68,
+      "grain": 29
+    },
+    "light": {
+      "strength": 76,
+      "size": 20,
+      "spread": 13
+    }
+  },
+  "slide-19": {
+    "backdrop": {
+      "shape": "terrain",
+      "theme": "lime",
+      "bands": 49,
+      "warp": 40,
+      "softness": 56,
+      "calm": 174,
+      "trail": 0,
+      "grain": 32
+    }
+  },
+  "slide-20": {
+    "backdrop": {
+      "shape": "terrain",
+      "theme": "lime",
+      "bands": 49,
+      "warp": 40,
+      "softness": 56,
+      "calm": 162,
+      "trail": 0,
+      "grain": 32
+    },
+    "light": {
+      "strength": 48,
+      "size": 34,
+      "spread": 8
+    }
+  },
+  "slide-10": {
+    "backdrop": {
+      "shape": "zigzag",
+      "theme": "lime",
+      "bands": 53,
+      "warp": 37,
+      "softness": 64,
+      "calm": 150,
+      "trail": 68,
+      "grain": 29
+    },
+    "transition": "fade",
+    "title": {
+      "size": 95,
+      "lines": 105,
+      "weight": 950,
+      "y": -3
+    },
+    "light": {
+      "strength": 85,
+      "size": 13,
+      "spread": 8
+    }
+  },
+  "slide-11": {
+    "backdrop": {
+      "shape": "swirl",
+      "theme": "lime",
+      "bands": 53,
+      "warp": 37,
+      "softness": 64,
+      "calm": 122,
+      "trail": 68,
+      "grain": 29
+    },
+    "transition": "morph",
+    "title": {
+      "size": 94,
+      "lines": 105,
+      "letters": 1
+    }
+  },
+  "slide-16": {
+    "backdrop": {
+      "shape": "blocks",
+      "theme": "coral",
+      "bands": 86,
+      "warp": 40,
+      "softness": 79,
+      "calm": 128,
+      "trail": 0,
+      "grain": 32
+    },
+    "transition": "morph",
+    "title": {
+      "size": 122,
+      "letters": 1
+    },
+    "light": {
+      "strength": 40,
+      "size": 32,
+      "spread": 7
+    }
+  },
+  "slide-18": {
+    "backdrop": {
+      "shape": "terrain",
+      "theme": "lime",
+      "bands": 27,
+      "warp": 40,
+      "softness": 73,
+      "calm": 154,
+      "trail": 0,
+      "grain": 32
+    },
+    "transition": "morph",
+    "title": {
+      "size": 91,
+      "lines": 110,
+      "weight": 850
+    }
   }
 }

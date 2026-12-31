@@ -1,10 +1,10 @@
 import { audioContext } from "./context.ts";
 import { WHOOSH } from "./volumes.ts";
 
-export type Movement = { pullBack: number; wander: number; rest: number; zoom: number };
+export type Movement = { pullBack: number; wander: number; rest: number; zoom: number; thud?: boolean };
 
 /** Wind that swells and fades with the camera, then a rush and a soft thud as it dives into a moment. */
-export function scheduleWhoosh(audio: BaseAudioContext, { pullBack, wander, rest, zoom }: Movement) {
+export function scheduleWhoosh(audio: BaseAudioContext, { pullBack, wander, rest, zoom, thud: lands = true }: Movement) {
   const start = audio.currentTime + 0.01;
   const dive = start + pullBack + wander + rest;
   const end = dive + zoom;
@@ -43,7 +43,7 @@ export function scheduleWhoosh(audio: BaseAudioContext, { pullBack, wander, rest
   const volume = audio.createGain();
   volume.gain.value = WHOOSH;
   wind.connect(tone).connect(force).connect(volume);
-  thud.connect(weight).connect(volume);
+  if (lands) thud.connect(weight).connect(volume);
   volume.connect(audio.destination);
   wind.start(start);
   wind.stop(end + 0.15);

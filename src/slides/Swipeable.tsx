@@ -1,6 +1,8 @@
 import { animate, motion, useMotionValue, useTransform, type PanInfo } from "motion/react";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
+/** Seconds an item takes to fly in from the right. */
+const ENTER = 0.75;
 /** Slid away past this share of the slide's width, or with a quick flick. */
 const FAR_ENOUGH = 0.2;
 const FLICK = 500;
@@ -11,6 +13,8 @@ type Props = {
   /** The rank now on top. Anything ranked lower has been slid away. */
   topRank: number;
   tilt?: number;
+  /** Seconds to wait before flying in from the right. Without it, the item is there from the start. */
+  enterAfter?: number;
   className: string;
   style?: CSSProperties;
   onNext: () => void;
@@ -18,14 +22,20 @@ type Props = {
 };
 
 /** One item of a stack. The top one can be dragged left or right, and flies off when the step moves on. */
-export function Swipeable({ rank, topRank, tilt = 0, className, style, onNext, children }: Props) {
+export function Swipeable({ rank, topRank, tilt = 0, enterAfter, className, style, onNext, children }: Props) {
   const item = useRef<HTMLDivElement>(null);
   const direction = useRef(1);
-  const x = useMotionValue(0);
+  const x = useMotionValue(enterAfter === undefined ? 0 : window.innerWidth * 2);
   const rotate = useTransform(x, (value) => tilt + value / 40);
   const gone = rank > topRank;
   const onTop = rank === topRank;
   const stageWidth = () => item.current!.closest<HTMLElement>(".stage")!.offsetWidth;
+
+  useLayoutEffect(() => {
+    if (enterAfter === undefined) return;
+    const enter = animate(x, [stageWidth() * 1.4, 0], { duration: ENTER, delay: enterAfter, ease: [0.16, 0.8, 0.3, 1] });
+    return () => enter.stop();
+  }, [enterAfter, x]);
 
   useEffect(() => {
     if (!gone) return;

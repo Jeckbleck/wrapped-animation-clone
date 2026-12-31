@@ -56,7 +56,11 @@ export function mediaRefs(story: Story): MediaRef[] {
     if (slide.music) refs.push({ where, src: slide.music, kind: "audio" });
     if ("cardSound" in slide && slide.cardSound) refs.push({ where, src: slide.cardSound, kind: "audio" });
     if (slide.type === "cards" && slide.tearSound) refs.push({ where, src: slide.tearSound, kind: "audio" });
-    if (slide.type === "basic") either(slide.media);
+    if (slide.type === "calendar") {
+      if (slide.doorSound) refs.push({ where, src: slide.doorSound, kind: "audio" });
+      [slide.picture, ...slide.doors.map((door) => door.media)].forEach(either);
+    }
+    else if (slide.type === "basic") [slide.media, ...(slide.pictures ?? [])].forEach(either);
     else if (slide.type === "video") refs.push({ where, src: slide.src, kind: "video" });
     else if (slide.type === "top5") slide.entries.forEach((entry) => either(entry.media));
     else if (slide.type === "cards") {

@@ -3,20 +3,22 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, us
 import { songFor } from "../audio/songs.ts";
 import { useMusic } from "../audio/useMusic.ts";
 import { BackdropCanvas } from "../backdrop/BackdropCanvas.tsx";
-import { backdropOf, coloursOf, FLAT, isCovered, PALETTES, SHAPE_NAMES, timing, transitionOf, type Looks } from "../backdrop/look.ts";
+import { backdropOf, coloursOf, FLAT, isCovered, PALETTES, SHAPE_NAMES, timing, titleStyle, transitionOf, type Looks, type TitleLook } from "../backdrop/look.ts";
 import { mediaUrl } from "../content/media.ts";
 import type { Slide, Story } from "../content/schema.ts";
 import { SlideView } from "../slides/SlideView.tsx";
 import { Arriving } from "./Arriving.tsx";
 import { PlaybackContext } from "./playback.ts";
 import { ProgressBar } from "./ProgressBar.tsx";
-import { GAMES, TOP5_STEPS, initialState, kindOf, reducer, type EngineEvent, type EngineState } from "./state.ts";
+import { doorIsOpen, GAMES, TOP5_STEPS, initialState, kindOf, reducer, type EngineEvent, type EngineState } from "./state.ts";
+import { TitleLookContext } from "./titleLook.ts";
 import { useIdleCursor } from "./useIdleCursor.ts";
 import { usePreload } from "./usePreload.ts";
 
 /** The edit menu is left out of the finished build. */
 const EditMenu = import.meta.env.DEV ? lazy(() => import("../editor/EditMenu.tsx")) : null;
 const NO_LOOKS: Looks = {};
+const NO_TITLE_LOOK: TitleLook = {};
 
 /** Further than a hand shakes while clicking. */
 const DRAG_PX = 12;
@@ -46,7 +48,7 @@ export function StoryPlayer({ story, looks: savedLooks }: { story: Story; looks:
   const idle = useIdleCursor();
   usePreload(story, state.index);
   const song = songFor(story.slides, state, chosen);
-  useMusic(song.src ? mediaUrl(song.src) : null, song.held, videoSound, muted);
+  useMusic(song.src ? mediaUrl(song.src) : null, song.held, videoSound, muted, song.moment);
 
   const send = useCallback(
     (type: EngineEvent["type"], to?: number) => dispatch({ type, to, now: performance.now() }),
@@ -88,12 +90,15 @@ export function StoryPlayer({ story, looks: savedLooks }: { story: Story; looks:
   const onStageClick = (event: MouseEvent<HTMLDivElement>) => {
     if (press.current.moved) return;
     if (GAMES.includes(slide.type)) return;
+    // The doors take their own clicks. Anywhere on an open video shuts it.
+    if (slide.type === "calendar") return void (doorIsOpen(state.step) && send("next"));
     if (slide.type === "intro") return send("next");
     const { left, width } = event.currentTarget.getBoundingClientRect();
     send(event.clientX < left + width / 3 ? "back" : "next");
   };
 
   const backdrop = backdropOf(looks, slide);
+  const titleLook = looks[slide.id]?.title ?? NO_TITLE_LOOK;
   // Only going forward plays the chosen transition. Everything else is a quick, plain fade.
   const transition = state.lead > 0 ? transitions[state.index] : "plain";
   const { leave: clears, arrive } = timing(transition);
@@ -125,7 +130,7 @@ export function StoryPlayer({ story, looks: savedLooks }: { story: Story; looks:
               data-theme={theme}
               data-light={backdrop?.theme ?? theme}
               data-own-text={looks[slide.id]?.text ? "" : undefined}
-              style={coloursOf(looks[slide.id] ?? {}, !!backdrop || isCovered(slide) || theme === "ink") as MotionStyle}
+              style={{ ...coloursOf(looks[slide.id] ?? {}, !!backdrop || isCovered(slide) || theme === "ink"), ...titleStyle(titleLook) } as MotionStyle}
               variants={{ gone: (seconds: number) => ({ opacity: 0, transition: { duration: seconds, ease: "easeOut" } }) }}
               custom={leave}
               initial={{ opacity: 0, scale: plain && !swaps ? 1.06 : 1 }}
@@ -134,9 +139,11 @@ export function StoryPlayer({ story, looks: savedLooks }: { story: Story; looks:
               transition={{ duration: swaps ? 0.3 : plain ? leave : 0.45, delay: swaps ? 0.12 : arrive, ease: "easeOut" }}
             >
               <PlaybackContext value={playback}>
+                <TitleLookContext value={titleLook}>
                 <Arriving after={arrive}>
                   <SlideView slide={slide} index={state.index} phase={state.phase} step={state.step} send={send} onChoose={setChosen} />
                 </Arriving>
+                </TitleLookContext>
               </PlaybackContext>
             </motion.div>
           </AnimatePresence>
@@ -163,7 +170,7 @@ export function StoryPlayer({ story, looks: savedLooks }: { story: Story; looks:
 function isOverMedia(slide: Slide, step: number): boolean {
   if (kindOf(slide) === "grid") return true;
   if (kindOf(slide) === "top5" && slide.type === "top5") return step > 0 && step < TOP5_STEPS && !!slide.entries[TOP5_STEPS - step - 1].media;
-  return slide.type === "memory" || slide.type === "video";
+  return slide.type === "memory" || slide.type === "video" || slide.type === "calendar";
 }
 
 function toggleFullScreen() {

@@ -27,8 +27,16 @@ const slideSchema = z.discriminatedUnion("type", [
   z.strictObject({
     ...base, type: z.literal("basic"),
     title: z.string(), text: z.string().optional(),
+    /** Makes the title as large as its longest word allows. */
+    fill: z.boolean().optional(),
     value: z.number().optional(), unit: z.string().optional(),
     media: z.string().optional(), alt: z.string().optional(), hasSound: z.boolean().optional(),
+    /** Landscape pictures for a turning carousel, in place of `media`. */
+    pictures: z.array(z.string()).min(1).max(12).optional(),
+  }).refine((b) => !(b.media && b.pictures), {
+    path: ["pictures"], message: "cannot be used together with media",
+  }).refine((b) => !(b.fill && (b.media || b.pictures || b.value !== undefined || b.text)), {
+    path: ["fill"], message: "only works when the slide has nothing but a title",
   }),
   z.strictObject({
     ...base, type: z.literal("video"),
@@ -47,12 +55,22 @@ const slideSchema = z.discriminatedUnion("type", [
   z.strictObject({
     ...base, type: z.literal("cards"),
     cardSound: z.string().optional(), tearSound: z.string().optional(),
-    title: z.string(), brand: z.string(), packLabel: z.string().optional(), hint: z.string().optional(),
+    title: z.string(), rankingTitle: z.string().optional(), brand: z.string(), packLabel: z.string().optional(), hint: z.string().optional(),
     entries: z.array(z.strictObject({
       name: z.string(), photo: z.string().optional(), tag: z.string(), number: z.string(),
       finish: z.enum(FINISH_NAMES).optional(),
       fields: z.array(z.strictObject({ label: z.string(), value: z.string(), note: z.string().optional() })).length(4),
     })).length(8),
+  }),
+  z.strictObject({
+    ...base, type: z.literal("calendar"),
+    picture: z.string().optional(), doorSound: z.string().optional(),
+    /** Behind the doors for 18 to 31 December, in that order. */
+    doors: z.array(z.strictObject({
+      media: z.string(), alt: z.string().optional(), hasSound: z.boolean().optional(), fit: z.enum(["cover", "contain"]).optional(),
+      /** Seconds into the video. */
+      start: z.number().nonnegative().optional(), end: z.number().positive().optional(),
+    }).refine((d) => d.end === undefined || d.end > (d.start ?? 0), { path: ["end"], message: "must be later than start" })).length(14),
   }),
   z.strictObject({
     ...base, type: z.literal("bars"),
@@ -137,7 +155,7 @@ export function parseStory(raw: unknown): Story {
   return result.data;
 }
 
-const HEADING_FIELDS = ["title", "kicker", "question", "prompt"];
+const HEADING_FIELDS = ["rankingTitle", "title", "kicker", "question", "prompt"];
 const CAPTION_FIELDS = ["subtitle", "caption", "text", "closeText", "farText", "doneText"];
 
 /** Text too long to read from the back of the room. Warnings only, never a failure. */

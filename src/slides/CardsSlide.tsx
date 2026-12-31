@@ -119,7 +119,7 @@ function Ranking({ slide }: { slide: SlideOf<"cards"> }) {
   const delay = (i: number) => 0.2 + (slide.entries.length - 1 - i) * 0.1;
   return (
     <div className="slide cards ranking">
-      <h2 className="heading">{slide.title}</h2>
+      <h2 className="heading">{slide.rankingTitle ?? slide.title}</h2>
       <div ref={area} className="cards-area">
         {circles.map(({ x, y, radius }, i) => (
           <motion.div

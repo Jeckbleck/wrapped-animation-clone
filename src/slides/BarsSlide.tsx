@@ -1,6 +1,9 @@
 import { animate } from "motion/react";
 import { useEffect, useRef, type CSSProperties } from "react";
+import { climb, fanfare } from "../audio/climb.ts";
+import { BARS } from "../audio/volumes.ts";
 import type { SlideOf } from "../content/schema.ts";
+import { usePlayback } from "../engine/playback.ts";
 import type { Phase } from "../engine/state.ts";
 import { CountUp } from "./CountUp.tsx";
 import { decimalsOf, formatNumber } from "./number.ts";
@@ -23,6 +26,10 @@ export function BarsSlide({ slide, phase, onFinish }: Props) {
   const finish = useRef(onFinish);
   finish.current = onFinish;
 
+  const { muted } = usePlayback();
+  const quiet = useRef(muted);
+  quiet.current = muted;
+
   const done = phase === "done";
   const highest = Math.max(...entries.map((entry) => entry.value));
   const decimals = Math.max(...entries.map((entry) => decimalsOf(entry.value)));
@@ -34,6 +41,7 @@ export function BarsSlide({ slide, phase, onFinish }: Props) {
     // Stopping early sends one last value, which must not replace the final numbers.
     let live = true;
     const paces = planRace(entries.map((entry) => entry.value));
+    const tick = climb(BARS);
     const rise = animate(0, 1, {
       duration: RACE_SECONDS,
       delay: DELAY_SECONDS,
@@ -42,6 +50,7 @@ export function BarsSlide({ slide, phase, onFinish }: Props) {
         if (!live) return;
         const now = entries.map(({ value }, i) => value * progress(paces[i], t));
         const ahead = t > 0 ? now.indexOf(Math.max(...now)) : -1;
+        if (ahead >= 0 && !quiet.current) tick(now[ahead] / highest, ahead);
         columns.forEach((column, i) => {
           column.style.setProperty("--rise", String(now[i] / highest));
           column.querySelector("b")!.textContent = format(now[i]);
@@ -54,6 +63,10 @@ export function BarsSlide({ slide, phase, onFinish }: Props) {
       live = false;
       rise.stop();
     };
+  }, [done]);
+
+  useEffect(() => {
+    if (done && !quiet.current) fanfare(BARS);
   }, [done]);
 
   // Sized for the longest name and number, so they stay inside their column.

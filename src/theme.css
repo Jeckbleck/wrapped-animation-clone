@@ -77,12 +77,19 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .ribbon path { fill: none; stroke: var(--ribbon); stroke-width: 9; stroke-linecap: round; }
 
 .heading {
-  font: 900 14cqw / 0.92 "Sofia Extra", sans-serif;
-  letter-spacing: -0.01em;
+  font: 900 14cqw / calc(0.92 * var(--title-lines, 1)) "Sofia Extra", sans-serif;
+  letter-spacing: calc(-0.01em + var(--title-letters, 0em));
   text-wrap: balance;
   overflow-wrap: break-word;
 }
 .heading, .stat-number, .stat-unit, .basic-count, .bars-number, .bars-column b, .vs-count, .top5-list b, .stack-label b, .stack-list b, .cards-count b, .song-text b, .place-text b, .photo-caption, .intro-start { color: var(--title); }
+/* What the edit menu sets for one slide. The title grows with zoom, because every slide has sizes of its own. */
+.heading, .photo-caption { zoom: var(--title-size, 1); rotate: var(--title-tilt, 0deg); translate: var(--title-move, 0 0); font-style: var(--title-style, normal); text-transform: var(--title-case, none); }
+.stage .heading, .stage .photo-caption { font-weight: var(--title-weight, 900); }
+.heading, .photo-caption, .caption, .intro-start { text-align: var(--title-align, inherit); }
+.caption { zoom: var(--small-size, 1); }
+/* These have a shape of their own to stay inside. */
+.pack, .vote-result, .place-text { --title-size: 1; --title-lines: 1; --title-letters: 0em; --title-weight: 900; --title-tilt: 0deg; --title-move: 0 0; --title-align: inherit; --small-size: 1; }
 .pack .heading { color: inherit; }
 /* Set by MatchText from the photo or video itself, unless the slide has a colour of its own. */
 .over-photo:not([data-own-text] *) { --title: var(--match-title, #fff); --body: var(--match-body, #fff); }
@@ -115,12 +122,31 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .lit-frame { position: relative; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); transition: opacity 0.2s; }
 .lit-media { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
 
+/* Real 3D: nothing between the perspective and the frames may fade or clip, or the ring goes flat. */
+.carousel { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; perspective: 230cqw; }
+.carousel-tilt, .carousel-spin, .carousel-ring, .carousel-frame { transform-style: preserve-3d; }
+/* Moved back by its radius, so the frame in front is life-size and sharp. */
+.carousel-tilt { width: var(--width); aspect-ratio: 3 / 2; transform: translateZ(calc(-1 * var(--radius))) rotateX(-13deg); }
+.carousel-spin, .carousel-ring, .carousel-frame { width: 100%; height: 100%; }
+.carousel-ring { position: relative; animation: carousel 36s linear infinite; }
+@keyframes carousel { to { transform: rotateY(-1turn); } }
+@media (prefers-reduced-motion: reduce) { .carousel-ring { animation: none; } }
+.carousel-frame { position: absolute; }
+.carousel-frame img { position: absolute; width: 100%; height: 100%; object-fit: cover; backface-visibility: hidden; }
+.carousel-back { position: absolute; inset: 0; background: #000; transform: rotateY(180deg); backface-visibility: hidden; }
+.carousel-back img { opacity: 0.45; }
+.carousel-video { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+/* Just behind the video, so it only darkens the far side. */
+.carousel-shade { background: #0000008c; transform: rotateY(180deg) translateZ(0.2cqw); }
+/* Eight lights breathing at once would be too much to draw. */
+.carousel .glow { animation: none; opacity: var(--light); }
+
 .caption { font-size: 7cqw; font-weight: 700; line-height: 1.12; text-wrap: balance; overflow-wrap: break-word; }
 
 .intro { display: flex; flex-direction: column; justify-content: flex-end; gap: 5cqw; padding: 12cqw 8cqw; }
 .intro > * { position: relative; }
 .intro .ribbon { position: absolute; }
-.intro .heading { line-height: 0.84; }
+.intro .heading { line-height: calc(0.84 * var(--title-lines, 1)); justify-content: var(--title-justify, normal); }
 
 .intro .heading { display: flex; flex-wrap: wrap; column-gap: 0.22em; }
 .intro-word { display: inline-block; white-space: nowrap; }
@@ -156,17 +182,24 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .media-cover { object-fit: cover; }
 .photo-caption, .place-text { position: absolute; inset: auto 0 0; padding: 26cqw 8cqw 9cqw; }
 .over-photo .photo-caption, .over-photo .place-text { background: linear-gradient(transparent, #000c 55%); }
-.photo-caption { font: 900 11cqw / 0.95 "Sofia Extra", sans-serif; text-wrap: balance; }
+/* The moments of the grid show the whole picture as it is. The number has its own halo. */
+.grid-moment .over-photo::after { content: none; }
+.grid-moment .place-text { background: none; }
+.photo-caption { font: 900 11cqw / calc(0.95 * var(--title-lines, 1)) "Sofia Extra", sans-serif; text-wrap: balance; }
 
 .basic { display: flex; flex-direction: column; justify-content: center; gap: 5cqw; padding: 13cqw 8cqw 12cqw; }
 .basic > * { position: relative; }
 .basic .ribbon { position: absolute; }
 /* --fit is the largest size at which the longest word still fits on one line. */
-.basic .heading { font-size: min(20cqw, var(--fit)); line-height: 0.88; }
+.basic .heading { font-size: min(20cqw, var(--fit)); line-height: calc(0.88 * var(--title-lines, 1)); }
+/* Broken into lines and sized by PosterTitle. */
+.heading.poster { line-height: calc(0.88 * var(--title-lines, 1)); }
+.poster span { display: block; white-space: nowrap; }
+.poster.loose span { white-space: normal; }
 .basic.with-media { justify-content: flex-end; }
-.basic.with-media .heading { font-size: min(14cqw, var(--fit)); line-height: 0.92; }
-.basic.with-count .heading { font-size: min(12cqw, var(--fit)); line-height: 0.92; }
-.basic-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2cqw 3cqw; font: 900 12cqw / 0.9 "Sofia Extra", sans-serif; }
+.basic.with-media .heading { font-size: min(14cqw, var(--fit)); line-height: calc(0.92 * var(--title-lines, 1)); }
+.basic.with-count .heading { font-size: min(12cqw, var(--fit)); line-height: calc(0.92 * var(--title-lines, 1)); }
+.basic-count { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: var(--title-justify, normal); gap: 2cqw 3cqw; font: 900 12cqw / 0.9 "Sofia Extra", sans-serif; }
 .basic-number { font-size: 60cqw; font-weight: 1000; line-height: 0.76; }
 .with-media .basic-number { font-size: 38cqw; }
 .count-up { display: inline-grid; font-variant-numeric: tabular-nums; }
@@ -188,8 +221,7 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .grid-plane > * { grid-area: 1 / 1; place-self: center; border-radius: 4cqw; background: var(--ribbon); object-fit: cover; will-change: transform; }
 .grid-moment { position: absolute; inset: 0; overflow: hidden; background: #000; will-change: transform; }
 
-.wordle { display: flex; flex-direction: column; gap: 7cqw; padding: 13cqw 8cqw 10cqw; }
-.wordle .heading { font-size: 12cqw; }
+.wordle { display: flex; flex-direction: column; gap: 8cqw; padding: 13cqw 8cqw 10cqw; }
 /* Everything inside is measured against this area, not the slide. */
 .wordle-area { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
 .wordle-grid { display: grid; gap: calc(var(--size) * (var(--gap) + var(--entry-gap))); }
@@ -432,6 +464,42 @@ body { font-family: "Sofia Semi", sans-serif; user-select: none; -webkit-user-se
 .vs-side.lost { opacity: 0.6; }
 .vs-count { font: 1000 calc(var(--size) * 1cqw) / 0.85 "Sofia Extra", sans-serif; font-variant-numeric: tabular-nums; }
 .vs-side .caption { margin-top: 2cqw; }
+
+/* The calendar is hung up as one picture, then cut into doors, then numbered. The times match CalendarSlide. */
+.wall { position: absolute; inset: 0; transform-origin: 50% 0; animation: thump 0.32s 2.9s ease-out; }
+@keyframes thump { 25% { translate: 0 1.6cqw; scale: 0.985; } 60% { translate: 0 -0.6cqw; } }
+.wall-whole { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; pointer-events: none; animation: cut 0.35s 1.55s ease-in-out forwards; }
+@keyframes cut { to { opacity: 0; } }
+.door-front b { transform-origin: 0 100%; animation: number 0.4s calc(var(--turn) * 0.08s + 1.8s) cubic-bezier(0.3, 1.7, 0.5, 1) backwards; }
+@keyframes number { from { transform: scale(0); } }
+.door.last .door-front b { animation: stamp 0.2s 2.75s ease-in backwards; }
+@keyframes stamp { from { transform: scale(3); opacity: 0; } }
+.snow { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.snow i { position: absolute; top: -3cqw; aspect-ratio: 1; border-radius: 50%; background: #fff; animation: snow var(--fall) var(--from) linear infinite; }
+@keyframes snow { to { transform: translate(var(--drift), 184cqw); } }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } .wall, .door-front b, .door.last .door-front b { animation: none; } }
+/* Placed by CalendarSlide. Each door swings on its left edge, in front of a still of its video. */
+.door { position: absolute; perspective: 260cqw; cursor: pointer; }
+.door.open { z-index: 1; }
+.door.open, .door.seen { cursor: default; pointer-events: none; }
+.door-inside { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.door-leaf { position: absolute; inset: 0; transform-origin: left; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.5, 0, 0.3, 1); }
+.door.open .door-leaf { transform: rotateY(-104deg); }
+/* Swings shut once the video is back behind it, already grey. */
+.door.seen .door-leaf { transition-delay: 0.4s; }
+.door.seen .door-front { filter: grayscale(1) brightness(0.4); }
+.door-front, .door-back { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; background: #2b2a38; }
+.door-back { background: #d9d4c8; transform: rotateY(180deg); }
+/* The size of the stage, so the picture runs on from door to door. */
+.door-front img { position: absolute; width: 100cqw; height: 100cqh; max-width: none; object-fit: cover; }
+.door-front::after { content: ""; position: absolute; inset: 0; border: 0.5cqw solid #ffffff80; }
+.door-front b { position: absolute; left: 0; bottom: 0; z-index: 1; padding: 1.4cqw 2.4cqw 1cqw; background: #08080c; color: var(--title); font: 1000 11cqw / 0.8 "Sofia Extra", sans-serif; text-shadow: none; }
+.door.last .door-front b { font-size: 26cqw; padding: 3cqw 4cqw 2cqw; background: var(--title); color: #08080c; }
+.door.locked { animation: door-locked 0.45s; }
+.door.ready { animation: door-ready 1.4s ease-in-out infinite; }
+@keyframes door-locked { 20%, 60% { translate: -1.5cqw; } 40%, 80% { translate: 1.5cqw; } }
+@keyframes door-ready { 50% { scale: 1.035; } }
+.door-video { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #000; will-change: transform; }
 
 .unbuilt { display: grid; place-items: center; }
 

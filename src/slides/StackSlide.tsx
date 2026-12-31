@@ -21,6 +21,10 @@ const NUDGE = [[0, 0], [3, -2], [-4, 2], [4, 3], [-2, -3]];
 const LANDSCAPE = 1.3;
 const PILE_TILT = [-3, 5, -6, 7, -5];
 
+/** Seconds: the photos fly in one after another, first place first, once the last slide has cleared. STACK_IN_MS covers it. */
+const FIRST_IN = 0.3;
+const NEXT_IN = 0.13;
+
 /** Until its shape is known. */
 const USUAL = 0.8;
 
@@ -78,6 +82,7 @@ function Card({ entry, rank, ratio, topRank, onNext, onEnded }: CardProps) {
       rank={rank}
       topRank={topRank}
       tilt={TILT[rank - 1]}
+      enterAfter={FIRST_IN + (rank - 1) * NEXT_IN}
       className="photo-card"
       style={{ "--ratio": ratio, "--grow": landscape ? LANDSCAPE : 1, "--left": landscape ? 0 : left, "--top": top } as CSSProperties}
       onNext={onNext}

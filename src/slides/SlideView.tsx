@@ -2,6 +2,7 @@ import type { Slide } from "../content/schema.ts";
 import type { EngineEvent, Phase } from "../engine/state.ts";
 import { BarsSlide } from "./BarsSlide.tsx";
 import { BasicSlide } from "./BasicSlide.tsx";
+import { CalendarSlide } from "./CalendarSlide.tsx";
 import { CardsSlide } from "./CardsSlide.tsx";
 import { GridSlide } from "./GridSlide.tsx";
 import { IntroSlide } from "./IntroSlide.tsx";
@@ -38,10 +39,12 @@ export function SlideView({ slide, index, phase, step, send, onChoose }: Props) 
     case "top5":
       if (slide.layout === "stack") return <StackSlide slide={slide} index={index} step={step} onNext={() => send("next")} onEnded={() => send("ended")} />;
       if (slide.layout === "wordle") return <WordleSlide slide={slide} step={step} />;
-      if (slide.layout === "grid") return <GridSlide slide={slide} index={index} step={step} onEnded={() => send("ended")} />;
+      if (slide.layout === "grid") return <GridSlide slide={slide} index={index} step={step} onEnded={() => send("ended")} onScattered={() => send("finish")} />;
       return <Top5Slide slide={slide} index={index} step={step} />;
     case "cards":
       return <CardsSlide slide={slide} step={step} onNext={() => send("next")} />;
+    case "calendar":
+      return <CalendarSlide slide={slide} step={step} onNext={() => send("next")} onLast={() => send("finish")} onEnded={() => send("ended")} />;
     case "bars":
       return <BarsSlide slide={slide} phase={phase} onFinish={() => send("finish")} />;
     case "vote":
